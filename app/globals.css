@@ -1,26 +1,167 @@
 @import "tailwindcss";
 
+/* Cores da bandeira trans. Os tons "escuros" têm contraste AA/AAA com o branco
+   e são usados em textos e botões; os tons claros ficam em fundos e detalhes. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --azul: #5bcefa;
+  --azul-claro: #e6f7fe;
+  --azul-escuro: #075985;
+  --rosa: #f5a9b8;
+  --rosa-claro: #fdeef1;
+  --rosa-escuro: #9d174d;
+  --fundo: #ffffff;
+  --fundo-suave: #f8fafc;
+  --texto: #1e293b;
+  --texto-suave: #475569;
+  --borda: #cbd5e1;
+  --foco: #9d174d;
+  --sucesso: #166534;
+  --sucesso-claro: #dcfce7;
+  --alerta: #92400e;
+  --alerta-claro: #fef3c7;
+  --perigo: #b91c1c;
+  --perigo-claro: #fee2e2;
 }
+
+/* Alto contraste (escolhido pelo usuário no menu de acessibilidade) */
+html.alto-contraste {
+  --azul: #ffffff;
+  --azul-claro: #000000;
+  --azul-escuro: #ffff00;
+  --rosa: #ffffff;
+  --rosa-claro: #000000;
+  --rosa-escuro: #00ffff;
+  --fundo: #000000;
+  --fundo-suave: #000000;
+  --texto: #ffffff;
+  --texto-suave: #ffffff;
+  --borda: #ffffff;
+  --foco: #ffff00;
+  --sucesso: #7CFC00;
+  --sucesso-claro: #000000;
+  --alerta: #ffff00;
+  --alerta-claro: #000000;
+  --perigo: #ff6b6b;
+  --perigo-claro: #000000;
+}
+html.alto-contraste .btn-primario,
+html.alto-contraste .btn-secundario { color: #000 !important; }
+html.alto-contraste img.logo { filter: grayscale(1) contrast(1.4); }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-azul: var(--azul);
+  --color-azul-claro: var(--azul-claro);
+  --color-azul-escuro: var(--azul-escuro);
+  --color-rosa: var(--rosa);
+  --color-rosa-claro: var(--rosa-claro);
+  --color-rosa-escuro: var(--rosa-escuro);
+  --color-fundo: var(--fundo);
+  --color-fundo-suave: var(--fundo-suave);
+  --color-texto: var(--texto);
+  --color-texto-suave: var(--texto-suave);
+  --color-borda: var(--borda);
+  --color-sucesso: var(--sucesso);
+  --color-sucesso-claro: var(--sucesso-claro);
+  --color-alerta: var(--alerta);
+  --color-alerta-claro: var(--alerta-claro);
+  --color-perigo: var(--perigo);
+  --color-perigo-claro: var(--perigo-claro);
+  --font-sans: var(--font-atkinson), system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Tamanho do texto (A- / A+) */
+html { font-size: 106.25%; }
+html[data-fonte="1"] { font-size: 118.75%; }
+html[data-fonte="2"] { font-size: 131.25%; }
+html[data-fonte="3"] { font-size: 150%; }
+
+/* Espaçamento maior entre letras e linhas (ajuda dislexia e baixa visão) */
+html.espacamento body { letter-spacing: 0.06em; word-spacing: 0.16em; line-height: 1.9; }
+
+/* Destacar links */
+html.sublinhar-links a { text-decoration: underline !important; text-underline-offset: 3px; }
+
+/* Reduzir animações (também respeita a configuração do sistema) */
+html.reduzir-movimento *,
+html.reduzir-movimento *::before,
+html.reduzir-movimento *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.6;
+}
+
+/* Foco sempre visível para quem navega pelo teclado */
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Faixa com as cores da bandeira trans */
+.faixa-trans {
+  height: 6px;
+  background: linear-gradient(to right,
+    var(--azul) 0 20%, var(--rosa) 20% 40%, #fff 40% 60%, var(--rosa) 60% 80%, var(--azul) 80% 100%);
+}
+html.alto-contraste .faixa-trans { background: #fff; }
+
+@layer components {
+  .btn, .btn-primario, .btn-secundario, .btn-contorno, .btn-perigo {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold transition-colors
+      min-h-12 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60 text-center;
+  }
+  .btn-primario { @apply bg-azul-escuro text-white hover:brightness-110; }
+  .btn-secundario { @apply bg-rosa-escuro text-white hover:brightness-110; }
+  .btn-contorno { @apply border-2 border-azul-escuro text-azul-escuro bg-fundo hover:bg-azul-claro; }
+  .btn-perigo { @apply border-2 border-perigo text-perigo bg-fundo hover:bg-perigo-claro; }
+  .btn-pequeno { @apply px-3 py-2 min-h-10 text-sm rounded-lg; }
+
+  .cartao { @apply rounded-2xl border border-borda bg-fundo p-5 shadow-sm; }
+
+  .rotulo { @apply block font-bold mb-1; }
+  .ajuda { @apply block text-sm text-texto-suave mb-1; }
+  .campo {
+    @apply w-full rounded-xl border-2 border-borda bg-fundo px-4 py-3 text-texto min-h-12
+      focus:border-azul-escuro;
+  }
+
+  .selo, .selo-azul, .selo-rosa, .selo-verde, .selo-amarelo, .selo-vermelho, .selo-cinza {
+    @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-sm font-bold border;
+  }
+  .selo-azul { @apply bg-azul-claro text-azul-escuro border-azul-escuro/30; }
+  .selo-rosa { @apply bg-rosa-claro text-rosa-escuro border-rosa-escuro/30; }
+  .selo-verde { @apply bg-sucesso-claro text-sucesso border-sucesso/30; }
+  .selo-amarelo { @apply bg-alerta-claro text-alerta border-alerta/30; }
+  .selo-vermelho { @apply bg-perigo-claro text-perigo border-perigo/30; }
+  .selo-cinza { @apply bg-fundo-suave text-texto-suave border-borda; }
+
+  .aviso-info, .aviso-alerta, .aviso-erro, .aviso-ok { @apply rounded-xl border-l-4 p-4; }
+  .aviso-info { @apply border-azul-escuro bg-azul-claro; }
+  .aviso-alerta { @apply border-alerta bg-alerta-claro; }
+  .aviso-erro { @apply border-perigo bg-perigo-claro; }
+  .aviso-ok { @apply border-sucesso bg-sucesso-claro; }
+
+  .tabela { @apply w-full border-collapse text-left; }
+  .tabela th { @apply border-b-2 border-borda px-3 py-2 text-sm text-texto-suave; }
+  .tabela td { @apply border-b border-borda px-3 py-3 align-top; }
+
+  .titulo-pagina { @apply text-3xl font-bold text-texto; }
+}
+
+@media print {
+  [vw], .sr-only-focusable { display: none !important; }
+  body { background: #fff; color: #000; }
+}
+
+.sr-only-focusable:not(:focus) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
 }

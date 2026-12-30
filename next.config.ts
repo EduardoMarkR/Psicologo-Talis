@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Quase todas as telas dependem do usuário logado, então são geradas a cada acesso.
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Consultório Talis — sistema de atendimento online acessível
 
-## Getting Started
+Sistema do psicólogo **Talis** (atendimento social), com:
 
-First, run the development server:
+- **Área admin (CRM):** painel, agenda semanal, pacientes, anotações sigilosas, financeiro, recibos e configurações.
+- **Área do paciente:** consultas, desmarcar/reagendar (com a regra das 24h), recibos em PDF e preferências de acessibilidade.
+- **Sala de vídeo própria:** chamada direto entre os navegadores, com **legenda ao vivo**, chat por texto, leitura em voz alta e aviso visual de quem está falando.
+- **Google Agenda:** as consultas aparecem na agenda do Talis, e os compromissos dele bloqueiam horários para os pacientes.
+- **Acessibilidade em todo o site:** VLibras (Libras), alto contraste, tamanho do texto, espaçamento, leitura da página em voz alta, navegação por teclado, leitor de tela e fonte Atkinson Hyperlegible (feita para baixa visão).
 
-```bash
+Custo: **R$ 0/mês** nos planos gratuitos da Vercel e do Supabase. O vídeo não passa por servidor pago.
+
+---
+
+## Regras do consultório (já programadas)
+
+| Situação | O que acontece |
+|---|---|
+| Paciente desmarca com **24h ou mais** de antecedência | Consulta desmarcada, **sem cobrança** |
+| Paciente tenta desmarcar/reagendar com **menos de 24h** | **Bloqueado** (a regra fica no banco de dados, não dá para burlar) |
+| Paciente **não entra** na sala até o fim do horário | Vira **falta não justificada** e fica **a pagar** |
+| Paciente entrou na sala | Vira **realizada** e fica **a pagar** |
+| Valor da sessão = R$ 0 | Fica como “sem cobrança” |
+| Talis registra o pagamento | O recibo numerado aparece para o paciente |
+
+O Talis pode corrigir qualquer situação manualmente (falta justificada, dispensar cobrança, mudar data a qualquer momento).
+
+---
+
+## Passo a passo para colocar no ar
+
+### 1. Supabase (banco de dados e login): grátis
+1. Crie uma conta em https://supabase.com e um projeto novo (região **South America (São Paulo)**).
+2. Vá em **Database → Extensions** e ative **pg_cron**.
+3. Abra o **SQL Editor**, cole todo o arquivo [`supabase/schema.sql`](supabase/schema.sql) e clique em **Run**.
+4. Em **Authentication → Sign In / Providers**, **desligue “Allow new users to sign up”**. Só o Talis cria logins de pacientes.
+5. Em **Authentication → Users → Add user → Create new user**, crie o login do Talis (e-mail e senha, marque *Auto Confirm User*).
+   **O primeiro usuário criado vira o administrador automaticamente.**
+6. Em **Project Settings → API**, copie a *Project URL*, a chave *anon/publishable* e a chave *service_role/secret*.
+
+### 2. Vercel (hospedagem): grátis
+1. Suba esta pasta para um repositório no GitHub.
+2. Em https://vercel.com, clique em **Add New → Project** e importe o repositório.
+3. Em **Environment Variables**, cadastre as variáveis do arquivo [`.env.example`](.env.example).
+4. Clique em **Deploy**. Depois, coloque o endereço final em `NEXT_PUBLIC_SITE_URL` e faça o deploy de novo.
+
+### 3. Google Agenda (opcional): grátis
+1. Em https://console.cloud.google.com crie um projeto e ative a **Google Calendar API**.
+2. Em **APIs e serviços → Tela de consentimento OAuth**: tipo *Externo*, preencha o nome do app e o e-mail.
+   Depois clique em **Publicar app** (status “Em produção”). Se ficar em “Teste”, a conexão expira a cada 7 dias.
+   O Google vai mostrar o aviso “app não verificado” no momento de conectar. Isso é normal: clique em *Avançado → Acessar*. Só o Talis passa por essa tela.
+3. Em **Credenciais → Criar credenciais → ID do cliente OAuth** (*Aplicativo da Web*), em *URIs de redirecionamento autorizados*, adicione:
+   `https://SEU-SITE.vercel.app/api/google/retorno` (e `http://localhost:3000/api/google/retorno` para testes).
+4. Copie o *ID do cliente* e a *Chave secreta* para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` na Vercel e faça o deploy de novo.
+5. No site, entre como Talis → **Configurações → Conectar Google Agenda**.
+
+### 4. Primeiro uso (Talis)
+1. **Configurações:** preencha CRP, CPF, cidade, valor padrão e os **horários de atendimento**.
+2. **Pacientes → Novo paciente:** cadastre (nome social, pronomes, acessibilidade).
+3. Na ficha do paciente, clique em **Criar acesso do paciente**. O sistema gera uma senha provisória e já monta a mensagem para mandar pelo WhatsApp.
+4. **Agenda → Agendar consulta** (dá para repetir toda semana).
+
+---
+
+## Como funciona a sala de vídeo
+- A sala abre **15 minutos antes** e fecha no fim do horário.
+- O vídeo vai **direto entre os dois navegadores** (WebRTC). O Supabase só ajuda os dois a se encontrarem. **Nada é gravado.**
+- **Legenda ao vivo:** o navegador de quem fala transforma a voz em texto e envia para a outra pessoa. Se o paciente marcou “precisa de legenda”, a legenda da fala do Talis **liga sozinha**.
+  Funciona no **Chrome e no Edge** (computador e Android) e no Safari mais recente. O reconhecimento de voz do Chrome usa o serviço do Google. O texto não fica salvo em lugar nenhum.
+- **Chat por texto**, que pode ler as mensagens em voz alta (útil para quem não fala ou tem dificuldade de leitura).
+- **Aviso visual “está falando”**, para pessoas surdas saberem quando a outra pessoa fala.
+- Dá para entrar **sem câmera e microfone** e conversar só pelo chat.
+- Se algum paciente não conseguir conectar (algumas redes de empresa ou 4G), cadastre um servidor TURN gratuito em `NEXT_PUBLIC_ICE_SERVERS` (veja o `.env.example`).
+
+## Rodar no computador (para testes)
+```powershell
+copy .env.example .env.local   # e preencha
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
+Abra http://localhost:3000.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Estrutura
+- `supabase/schema.sql`: tabelas, regra das 24h, faltas automáticas, segurança (cada paciente só vê o que é dele).
+- `app/admin`: área do Talis. `app/paciente`: área do paciente. `app/sala/[id]`: chamada de vídeo.
+- `app/recibo/[id]`: recibo para imprimir/PDF. `lib/google.ts`: Google Agenda.
+- `lib/site.ts`: textos da página inicial (nome, Instagram, WhatsApp).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Sigilo e LGPD
+- As anotações clínicas só são vistas pelo Talis (regra de segurança no banco).
+- Não há gravação de vídeo, áudio, legenda nem chat.
+- Recomenda-se o Talis informar no contrato terapêutico a regra das 24h e a cobrança de faltas, e seguir a Resolução CFP nº 09/2024 sobre atendimento online.
