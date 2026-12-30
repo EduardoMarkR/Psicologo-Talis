@@ -20,6 +20,10 @@ export interface Profissional {
   duracao_min: number;
   intervalo_min: number;
   antecedencia_horas: number;
+  foto_url: string | null;
+  foto_descricao: string;
+  sobre: string;
+  metodologia: string;
 }
 
 export interface Paciente {

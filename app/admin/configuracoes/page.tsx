@@ -11,6 +11,7 @@ import {
   removerBloqueio,
   removerDisponibilidade,
   salvarConfiguracoes,
+  salvarPaginaInicial,
   sincronizarFuturas,
 } from "../actions";
 
@@ -74,6 +75,53 @@ export default async function Configuracoes(props: PageProps<"/admin/configuraco
             <a href="/api/google/conectar" className="btn-primario">Conectar Google Agenda</a>
           </>
         )}
+      </section>
+
+      <section className="cartao" aria-labelledby="t-sobre">
+        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="t-sobre" className="text-xl font-bold">Página inicial: sobre você</h2>
+          <a href="/#sobre" target="_blank" className="font-bold text-azul-escuro underline">Ver site ↗</a>
+        </div>
+        <FormAcao acao={salvarPaginaInicial} botao="Salvar página inicial" className="grid gap-5 md:grid-cols-[220px_1fr]" botaoClasse="btn-primario md:col-start-2 md:justify-self-start">
+          <div className="space-y-3">
+            <div className="relative mx-auto aspect-square w-44 overflow-hidden rounded-full border-4 border-rosa bg-fundo-suave">
+              {cfg?.foto_url ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={cfg.foto_url} alt="Sua foto atual" className="h-full w-full object-cover" />
+              ) : (
+                <span className="flex h-full items-center justify-center p-4 text-center text-sm text-texto-suave">Sem foto ainda</span>
+              )}
+            </div>
+            <div>
+              <label htmlFor="foto" className="rotulo">{cfg?.foto_url ? "Trocar foto" : "Enviar foto"}</label>
+              <span id="foto-ajuda" className="ajuda">JPG, PNG ou WEBP, até 5 MB. Prefira uma foto quadrada, de rosto.</span>
+              <input id="foto" name="foto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="foto-ajuda" className="campo text-sm" />
+            </div>
+            {cfg?.foto_url && (
+              <label className="flex items-center gap-2">
+                <input type="checkbox" name="remover_foto" className="h-5 w-5" /> Remover a foto
+              </label>
+            )}
+          </div>
+          <div className="space-y-4">
+            <div>
+              <label htmlFor="foto_descricao" className="rotulo">Descrição da foto (para leitores de tela)</label>
+              <span id="fd-ajuda" className="ajuda">Ex.: “Talis sorrindo, de camisa azul, em frente a uma estante de livros”.</span>
+              <input id="foto_descricao" name="foto_descricao" defaultValue={cfg?.foto_descricao ?? ""} aria-describedby="fd-ajuda" className="campo" />
+            </div>
+            <div>
+              <label htmlFor="sobre" className="rotulo">Sobre mim</label>
+              <span id="sobre-ajuda" className="ajuda">Sua formação, trajetória e quem você atende. Deixe uma linha em branco para separar parágrafos.</span>
+              <textarea id="sobre" name="sobre" rows={6} defaultValue={cfg?.sobre ?? ""} aria-describedby="sobre-ajuda" className="campo" />
+            </div>
+            <div>
+              <label htmlFor="metodologia" className="rotulo">Como eu trabalho (metodologia)</label>
+              <span id="met-ajuda" className="ajuda">Sua abordagem e como são as sessões. Deixe uma linha em branco para separar parágrafos.</span>
+              <textarea id="metodologia" name="metodologia" rows={6} defaultValue={cfg?.metodologia ?? ""} aria-describedby="met-ajuda" className="campo" />
+            </div>
+            <p className="text-sm text-texto-suave">Se “Sobre mim” e “Como eu trabalho” ficarem vazios, a seção não aparece no site.</p>
+          </div>
+        </FormAcao>
       </section>
 
       <section className="cartao" aria-labelledby="t-dados">

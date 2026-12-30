@@ -44,7 +44,12 @@ ok(await db.from("perfis").upsert({ id: talisId, papel: "admin", trocar_senha: f
 ok(
   await db
     .from("profissional")
-    .update({ nome: "Talis", crp: "06/000000 (exemplo)", cpf: "000.000.000-00", cidade: "São Paulo/SP", duracao_min: 50, intervalo_min: 10 })
+    .update({
+      nome: "Talis", crp: "06/000000 (exemplo)", cpf: "000.000.000-00", cidade: "São Paulo/SP", duracao_min: 50, intervalo_min: 10,
+      // Textos de EXEMPLO da seção "Sobre" — o Talis troca pelos dele em Configurações
+      sobre: "[Texto de exemplo] Sou psicólogo e atendo online pessoas de todo o Brasil.\n\nTrabalho com a comunidade LGBTQIA+ e com pessoas com deficiência, buscando um espaço de escuta acolhedor, sem julgamentos.",
+      metodologia: "[Texto de exemplo] Aqui o Talis conta sua abordagem (por exemplo, a linha teórica que segue) e como são as sessões: duração, frequência e o que esperar do processo.",
+    })
     .eq("id", 1),
 );
 

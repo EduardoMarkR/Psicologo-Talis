@@ -1,7 +1,8 @@
 ﻿import Image from "next/image";
 import Link from "next/link";
 import Topo from "@/components/Topo";
-import { SITE } from "@/lib/site";
+import { FAQ, SITE } from "@/lib/site";
+import { criarClienteServidor } from "@/lib/supabase/server";
 
 const RECURSOS = [
   { icone: "💬", titulo: "Legenda ao vivo", texto: "O que é falado na sessão aparece escrito na tela, na hora. Nada é gravado." },
@@ -12,15 +13,38 @@ const RECURSOS = [
   { icone: "🏳️‍⚧️", titulo: "Espaço seguro", texto: "Respeito ao seu nome social e aos seus pronomes em todo o atendimento." },
 ];
 
-export default function Inicio() {
+type Apresentacao = { nome: string; crp: string; foto_url: string | null; foto_descricao: string; sobre: string; metodologia: string };
+
+/** Texto do admin em parágrafos (linha em branco separa parágrafos). */
+function Paragrafos({ texto }: { texto: string }) {
   return (
     <>
-      <Topo />
+      {texto.split(/\n\s*\n/).map((p, i) => (
+        <p key={i} className="mt-3 whitespace-pre-line text-lg leading-relaxed">{p.trim()}</p>
+      ))}
+    </>
+  );
+}
+
+export default async function Inicio() {
+  const supabase = await criarClienteServidor();
+  const { data } = await supabase.rpc("pagina_inicial").maybeSingle<Apresentacao>();
+  const temSobre = Boolean(data?.sobre?.trim() || data?.metodologia?.trim());
+  const nome = data?.nome || SITE.nome;
+
+  const links = [
+    ...(temSobre ? [{ href: "/#sobre", rotulo: "Sobre" }] : []),
+    { href: "/#recursos", rotulo: "Acessibilidade" },
+    { href: "/#duvidas", rotulo: "Dúvidas" },
+  ];
+
+  return (
+    <>
+      <Topo links={links} />
       <main id="conteudo" className="flex-1">
         <section className="bg-gradient-to-b from-azul-claro via-rosa-claro to-fundo">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.3fr_1fr]">
             <div>
-              <p className="selo-rosa mb-4">Atendimento social · Online</p>
               <h1 className="text-4xl font-bold leading-tight md:text-5xl">{SITE.chamada}</h1>
               <p className="mt-5 max-w-xl text-lg text-texto-suave">{SITE.descricao}</p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -43,8 +67,50 @@ export default function Inicio() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-6xl px-4 py-14" aria-labelledby="recursos">
-          <h2 id="recursos" className="text-3xl font-bold">Feito para todas as pessoas</h2>
+        {temSobre && data && (
+          <section id="sobre" className="scroll-mt-4" aria-labelledby="t-sobre">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[300px_1fr]">
+              <div className="mx-auto w-full max-w-[280px] md:mx-0">
+                <div className="relative aspect-square overflow-hidden rounded-full border-8 border-rosa-claro shadow-lg">
+                  {data.foto_url ? (
+                    <Image
+                      src={data.foto_url}
+                      alt={data.foto_descricao || `Foto de ${nome}`}
+                      fill
+                      sizes="280px"
+                      unoptimized
+                      className="object-cover"
+                    />
+                  ) : (
+                    <Image src="/logo.png" alt="" fill sizes="280px" className="logo object-cover" />
+                  )}
+                </div>
+                <p className="mt-4 text-center text-xl font-bold md:text-left">{nome}</p>
+                <p className="text-center text-texto-suave md:text-left">
+                  {SITE.titulo}
+                  {data.crp && !data.crp.includes("exemplo") && <> · CRP {data.crp}</>}
+                </p>
+              </div>
+              <div>
+                {data.sobre?.trim() && (
+                  <>
+                    <h2 id="t-sobre" className="text-3xl font-bold">Sobre mim</h2>
+                    <Paragrafos texto={data.sobre} />
+                  </>
+                )}
+                {data.metodologia?.trim() && (
+                  <div className={data.sobre?.trim() ? "mt-10" : ""}>
+                    <h2 id={data.sobre?.trim() ? undefined : "t-sobre"} className="text-3xl font-bold">Como eu trabalho</h2>
+                    <Paragrafos texto={data.metodologia} />
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        )}
+
+        <section className="mx-auto max-w-6xl scroll-mt-4 px-4 py-14" id="recursos" aria-labelledby="t-recursos">
+          <h2 id="t-recursos" className="text-3xl font-bold">Feito para todas as pessoas</h2>
           <p className="mt-2 text-texto-suave">Recursos de acessibilidade para pessoas com deficiência, sem custo extra.</p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {RECURSOS.map((r) => (
@@ -67,12 +133,40 @@ export default function Inicio() {
             </ol>
           </div>
         </section>
+
+        <section id="duvidas" className="mx-auto max-w-3xl scroll-mt-4 px-4 py-14" aria-labelledby="t-duvidas">
+          <h2 id="t-duvidas" className="text-3xl font-bold">Dúvidas frequentes</h2>
+          <div className="mt-6 space-y-3">
+            {FAQ.map((f) => (
+              <details key={f.pergunta} className="cartao group">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg text-lg font-bold">
+                  {f.pergunta}
+                  <span aria-hidden="true" className="text-2xl text-azul-escuro transition-transform group-open:rotate-45">+</span>
+                </summary>
+                <p className="mt-3 text-lg leading-relaxed text-texto-suave">{f.resposta}</p>
+              </details>
+            ))}
+          </div>
+          <p className="mt-6 text-texto-suave">
+            Ficou outra dúvida?{" "}
+            <a href={`https://www.instagram.com/${SITE.instagram}`} className="font-bold text-azul-escuro underline" target="_blank" rel="noopener noreferrer">
+              Fale pelo Instagram
+            </a>
+            .
+          </p>
+        </section>
       </main>
       <footer className="border-t border-borda">
         <div className="faixa-trans" aria-hidden="true" />
-        <p className="mx-auto max-w-6xl px-4 py-6 text-sm text-texto-suave">
-          © {new Date().getFullYear()} {SITE.nome} · {SITE.titulo}. Em caso de emergência, ligue 188 (CVV) ou 192 (SAMU).
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-6 text-sm text-texto-suave">
+          <p>© {new Date().getFullYear()} {SITE.nome} · {SITE.titulo}. Em caso de emergência, ligue 188 (CVV) ou 192 (SAMU).</p>
+          <p>
+            by{" "}
+            <a href="https://marksolutions.dev.br" target="_blank" rel="noopener" className="font-bold text-texto-suave underline-offset-2 hover:underline">
+              Mark Solutions
+            </a>
+          </p>
+        </div>
       </footer>
     </>
   );

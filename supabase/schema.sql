@@ -29,6 +29,17 @@ create table if not exists public.profissional (
 insert into public.profissional (id) values (1) on conflict (id) do nothing;
 -- Não existe valor fixo de sessão: cada paciente tem o seu (pacientes.valor_sessao)
 alter table public.profissional drop column if exists valor_padrao;
+-- Seção "Sobre" da página inicial (o Talis edita em Configurações)
+alter table public.profissional add column if not exists foto_url text;
+alter table public.profissional add column if not exists foto_descricao text default '';
+alter table public.profissional add column if not exists sobre text default '';
+alter table public.profissional add column if not exists metodologia text default '';
+
+-- Fotos públicas do site (só o servidor envia, com a chave de serviço)
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('site', 'site', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set public = true, file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
 
 -- Perfil de cada login (admin = Talis, paciente = pacientes)
 create table if not exists public.perfis (
@@ -389,6 +400,15 @@ drop policy if exists profissional_ler on public.profissional;
 create policy profissional_ler on public.profissional for select to authenticated using (true);
 drop policy if exists profissional_admin on public.profissional;
 create policy profissional_admin on public.profissional for update to authenticated using (eh_admin()) with check (eh_admin());
+
+-- Página inicial (pública): só os campos de apresentação, nunca CPF, telefone etc.
+create or replace function public.pagina_inicial()
+returns table (nome text, crp text, foto_url text, foto_descricao text, sobre text, metodologia text)
+language sql stable security definer set search_path = public as $$
+  select nome, crp, foto_url, foto_descricao, sobre, metodologia from profissional where id = 1;
+$$;
+revoke all on function public.pagina_inicial() from public;
+grant execute on function public.pagina_inicial() to anon, authenticated;
 
 drop policy if exists perfis_ler on public.perfis;
 create policy perfis_ler on public.perfis for select to authenticated using (id = auth.uid() or eh_admin());

@@ -333,6 +333,44 @@ export async function salvarConfiguracoes(_: Resultado, f: FormData): Promise<Re
   return { ok: "Configurações salvas." };
 }
 
+const TIPOS_FOTO: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
+
+/** Seção "Sobre" da página inicial: foto, apresentação e metodologia. */
+export async function salvarPaginaInicial(_: Resultado, f: FormData): Promise<Resultado> {
+  const { supabase } = await exigirAdmin();
+  const { data: atual } = await supabase.from("profissional").select("foto_url").eq("id", 1).single();
+  const dados: Record<string, string | null> = {
+    sobre: txt(f, "sobre"),
+    metodologia: txt(f, "metodologia"),
+    foto_descricao: txt(f, "foto_descricao"),
+    atualizado_em: new Date().toISOString(),
+  };
+
+  const admin = criarClienteAdmin();
+  const caminhoAntigo = atual?.foto_url?.split("/object/public/site/")[1] ?? null;
+  const foto = f.get("foto");
+  const removerFoto = bool(f, "remover_foto");
+
+  if (foto instanceof File && foto.size > 0) {
+    const ext = TIPOS_FOTO[foto.type];
+    if (!ext) return { erro: "A foto precisa ser JPG, PNG ou WEBP." };
+    if (foto.size > 5 * 1024 * 1024) return { erro: "A foto pode ter no máximo 5 MB." };
+    const caminho = `profissional/foto-${Date.now()}.${ext}`;
+    const { error } = await admin.storage.from("site").upload(caminho, foto, { contentType: foto.type, cacheControl: "31536000" });
+    if (error) return { erro: "Não foi possível enviar a foto: " + error.message };
+    dados.foto_url = admin.storage.from("site").getPublicUrl(caminho).data.publicUrl;
+  } else if (removerFoto) {
+    dados.foto_url = null;
+  }
+
+  const { error } = await supabase.from("profissional").update(dados).eq("id", 1);
+  if (error) return { erro: erroBanco(error.message, error.code) };
+  if (caminhoAntigo && "foto_url" in dados) await admin.storage.from("site").remove([caminhoAntigo]);
+
+  atualizarTelas();
+  return { ok: "Página inicial atualizada. Confira em “Ver site”." };
+}
+
 export async function adicionarDisponibilidade(f: FormData) {
   const { supabase } = await exigirAdmin();
   const dias = f.getAll("dia_semana").map(Number);
