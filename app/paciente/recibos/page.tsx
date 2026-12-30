@@ -25,7 +25,7 @@ export default async function Recibos() {
             <li key={c.id} className="cartao flex flex-wrap items-center justify-between gap-3">
               <span>
                 <strong>Recibo nº {c.recibo_numero}</strong>
-                <span className="block capitalize text-texto-suave">
+                <span className="block text-texto-suave">
                   Sessão de {dataCurta(c.inicio)} · {moeda(c.valor)} · pago em {c.pago_em ? data(c.pago_em) : "—"}
                 </span>
               </span>

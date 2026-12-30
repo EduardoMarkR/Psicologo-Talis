@@ -24,7 +24,7 @@ export default async function Desmarcar(props: PageProps<"/paciente/desmarcar/[i
     <div className="space-y-6">
       <Link href="/paciente" className="font-bold text-azul-escuro underline">← Voltar</Link>
       <h1 className="titulo-pagina">Desmarcar consulta</h1>
-      <p className="cartao text-xl font-bold capitalize">{dataHoraPorExtenso(c.inicio)}</p>
+      <p className="cartao text-xl font-bold">{dataHoraPorExtenso(c.inicio)}</p>
 
       {pode ? (
         <div className="cartao">

@@ -3,14 +3,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import FormPaciente from "@/components/FormPaciente";
 import { exigirPaciente } from "@/lib/auth";
-import { dataHoraPorExtenso, deDataEHora, diaIso, hora, horasAte, somarDias } from "@/lib/datas";
+import { dataHoraPorExtenso, deDataEHora, diaIso, diaPorExtenso, hora, horasAte, somarDias } from "@/lib/datas";
 import { conflita, ocupadosGoogle } from "@/lib/google";
 import type { Consulta } from "@/lib/tipos";
 import { reagendar } from "../../actions";
 
 export const metadata: Metadata = { title: "Mudar horário" };
 
-const fmtDia = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "long" });
 
 export default async function Reagendar(props: PageProps<"/paciente/reagendar/[id]">) {
   const { id } = await props.params;
@@ -41,7 +40,7 @@ export default async function Reagendar(props: PageProps<"/paciente/reagendar/[i
       <Link href="/paciente" className="font-bold text-azul-escuro underline">← Voltar</Link>
       <h1 className="titulo-pagina">Mudar horário</h1>
       <p className="cartao">
-        Consulta atual: <strong className="capitalize">{dataHoraPorExtenso(c.inicio)}</strong>
+        Consulta atual: <strong>{dataHoraPorExtenso(c.inicio)}</strong>
       </p>
 
       {!pode ? (
@@ -55,7 +54,7 @@ export default async function Reagendar(props: PageProps<"/paciente/reagendar/[i
           <p>Escolha um dos horários livres abaixo:</p>
           {[...porDia.entries()].map(([dia, horarios]) => (
             <fieldset key={dia} className="cartao">
-              <legend className="px-1 text-lg font-bold capitalize">{fmtDia.format(new Date(horarios[0]))}</legend>
+              <legend className="px-1 text-lg font-bold">{diaPorExtenso(new Date(horarios[0]))}</legend>
               <div className="mt-2 flex flex-wrap gap-2">
                 {horarios.map((h) => (
                   <label key={h} className="cursor-pointer">

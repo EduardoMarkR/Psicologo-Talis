@@ -55,7 +55,7 @@ export default async function DetalheConsulta(props: PageProps<"/admin/consultas
       <Link href="/admin/agenda" className="font-bold text-azul-escuro underline">← Voltar para a agenda</Link>
 
       <div className="cartao space-y-3">
-        <h1 className="titulo-pagina capitalize">{dataHoraPorExtenso(c.inicio)}</h1>
+        <h1 className="titulo-pagina">{dataHoraPorExtenso(c.inicio)}</h1>
         <p className="text-lg">
           Paciente:{" "}
           <Link href={`/admin/pacientes/${p?.id}`} className="font-bold text-azul-escuro underline">{nomeExibicao(p)}</Link>{" "}

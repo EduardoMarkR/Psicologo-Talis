@@ -248,8 +248,12 @@ export default function Sala({ consultaId, souAdmin, nomeOutro, fim, voltar, pre
         if (!chatAbertoRef.current) setNaoLidas((n) => n + 1);
         if (lerEmVozRef.current) falar(`${nomeOutro} escreveu: ${d.texto}`);
       } else if (d.t === "pedir-legenda") {
-        setAviso(`${nomeOutro} pediu legenda. Sua fala está sendo transcrita.`);
-        iniciarTranscricao();
+        if (streamLocal.current?.getAudioTracks().length) {
+          setAviso(`${nomeOutro} pediu legenda. Sua fala está sendo transcrita.`);
+          iniciarTranscricao();
+        } else {
+          setAviso(`${nomeOutro} pediu legenda, mas seu microfone não está disponível. Use o chat para escrever.`);
+        }
       }
     },
     [falar, iniciarTranscricao, nomeOutro],
@@ -410,7 +414,10 @@ export default function Sala({ consultaId, souAdmin, nomeOutro, fim, voltar, pre
     });
     canal.current.atual = ch;
     setFase("sala");
-    if (souAdmin && prefs.precisaLegenda) iniciarTranscricao();
+    if (souAdmin && prefs.precisaLegenda) {
+      if (streamLocal.current?.getAudioTracks().length) iniciarTranscricao();
+      else setAviso(`${nomeOutro} precisa de legenda, mas seu microfone não está disponível. Use o chat para escrever.`);
+    }
   }
 
   const sair = useCallback(() => {

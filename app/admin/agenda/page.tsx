@@ -3,13 +3,12 @@ import Link from "next/link";
 import FormAcao from "@/components/FormAcao";
 import LinhaConsulta from "@/components/LinhaConsulta";
 import { exigirAdmin } from "@/lib/auth";
-import { data, deDataEHora, diaIso, inicioDaSemana, somarDias } from "@/lib/datas";
+import { data, deDataEHora, diaIso, diaPorExtenso, inicioDaSemana, somarDias } from "@/lib/datas";
 import { nomeExibicao, type ConsultaComPaciente } from "@/lib/tipos";
 import { agendarConsulta } from "../actions";
 
 export const metadata: Metadata = { title: "Agenda" };
 
-const fmtDia = new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", weekday: "long", day: "2-digit", month: "long" });
 
 export default async function Agenda(props: PageProps<"/admin/agenda">) {
   const { supabase } = await exigirAdmin();
@@ -62,9 +61,9 @@ export default async function Agenda(props: PageProps<"/admin/agenda">) {
         {dias.map((d) => {
           const lista = porDia.get(d) ?? [];
           return (
-            <section key={d} className={`cartao ${d === hoje ? "border-2 border-azul-escuro" : ""}`} aria-label={fmtDia.format(deDataEHora(d, "12:00"))}>
-              <h2 className="text-lg font-bold capitalize">
-                {fmtDia.format(deDataEHora(d, "12:00"))} {d === hoje && <span className="selo-azul ml-2">Hoje</span>}
+            <section key={d} className={`cartao ${d === hoje ? "border-2 border-azul-escuro" : ""}`} aria-label={diaPorExtenso(deDataEHora(d, "12:00"))}>
+              <h2 className="text-lg font-bold">
+                {diaPorExtenso(deDataEHora(d, "12:00"))} {d === hoje && <span className="selo-azul ml-2">Hoje</span>}
               </h2>
               {lista.length ? (
                 <ul className="divide-y divide-borda">{lista.map((c) => <LinhaConsulta key={c.id} c={c} />)}</ul>

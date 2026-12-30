@@ -36,7 +36,7 @@ export default async function PaginaSala(props: PageProps<"/sala/[id]">) {
           {c.status !== "agendada"
             ? "Esta sessão não está mais disponível."
             : agora < abre
-              ? <>A sala abre 15 minutos antes da sessão de <strong className="capitalize">{dataHoraPorExtenso(c.inicio)}</strong>.</>
+              ? <>A sala abre 15 minutos antes da sessão de <strong>{dataHoraPorExtenso(c.inicio)}</strong>.</>
               : "O horário desta sessão já terminou."}
         </p>
         <Link href={voltar} className="btn-primario self-start">Voltar</Link>

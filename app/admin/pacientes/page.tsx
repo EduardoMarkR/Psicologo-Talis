@@ -19,7 +19,7 @@ export default async function Pacientes(props: PageProps<"/admin/pacientes">) {
   }
   const [{ data: pacientes }, { data: pendentes }] = await Promise.all([
     consulta,
-    supabase.from("consultas").select("paciente_id, valor").eq("pagamento_status", "pendente"),
+    supabase.from("consultas").select("paciente_id, valor").eq("pagamento_status", "pendente").in("status", ["realizada", "falta"]),
   ]);
 
   const devendo = new Map<string, number>();

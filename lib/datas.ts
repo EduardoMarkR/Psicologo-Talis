@@ -16,9 +16,15 @@ const fmtDataCurta = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, weekday:
 const fmtHora = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
 const fmtIso = new Intl.DateTimeFormat("en-CA", { timeZone: FUSO, year: "numeric", month: "2-digit", day: "2-digit" });
 
-export const dataHoraPorExtenso = (iso: string) => fmtDataHora.format(new Date(iso));
+/** Só a primeira letra maiúscula: "Quarta-feira, 30 de dezembro" */
+export const maiuscula = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+
+export const dataHoraPorExtenso = (iso: string) => maiuscula(fmtDataHora.format(new Date(iso)));
 export const data = (iso: string) => fmtData.format(new Date(iso));
-export const dataCurta = (iso: string) => fmtDataCurta.format(new Date(iso));
+export const dataCurta = (iso: string) => maiuscula(fmtDataCurta.format(new Date(iso)));
+const fmtDiaSemana = new Intl.DateTimeFormat("pt-BR", { timeZone: FUSO, weekday: "long", day: "2-digit", month: "long" });
+/** "Segunda-feira, 04 de janeiro" */
+export const diaPorExtenso = (d: Date | string) => maiuscula(fmtDiaSemana.format(typeof d === "string" ? new Date(d) : d));
 export const hora = (iso: string) => fmtHora.format(new Date(iso));
 
 /** "2026-12-30" (dia no fuso de Brasília) */

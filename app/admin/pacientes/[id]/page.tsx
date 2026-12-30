@@ -32,7 +32,7 @@ export default async function DetalhePaciente(props: PageProps<"/admin/pacientes
     realizadas: lista.filter((c) => c.status === "realizada").length,
     faltas: lista.filter((c) => c.status === "falta").length,
     desmarcadas: lista.filter((c) => c.status.startsWith("cancelada")).length,
-    aPagar: lista.filter((c) => c.pagamento_status === "pendente").reduce((s, c) => s + Number(c.valor), 0),
+    aPagar: lista.filter((c) => c.pagamento_status === "pendente" && (c.status === "realizada" || c.status === "falta")).reduce((s, c) => s + Number(c.valor), 0),
   };
 
   return (
@@ -78,10 +78,10 @@ export default async function DetalhePaciente(props: PageProps<"/admin/pacientes
               <tbody>
                 {lista.map((c) => (
                   <tr key={c.id}>
-                    <td><Link href={`/admin/consultas/${c.id}`} className="font-bold text-azul-escuro hover:underline capitalize">{dataCurta(c.inicio)} {hora(c.inicio)}</Link></td>
+                    <td><Link href={`/admin/consultas/${c.id}`} className="font-bold text-azul-escuro hover:underline">{dataCurta(c.inicio)} {hora(c.inicio)}</Link></td>
                     <td><SeloStatus status={c.status} /></td>
                     <td>{moeda(c.valor)}</td>
-                    <td><SeloPagamento status={c.pagamento_status} /></td>
+                    <td>{c.status === "agendada" ? "—" : <SeloPagamento status={c.pagamento_status} />}</td>
                   </tr>
                 ))}
               </tbody>

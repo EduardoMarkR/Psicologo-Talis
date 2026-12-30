@@ -21,7 +21,7 @@ export default async function Painel() {
     supabase.from("consultas").select(SELECT_CONSULTA).gte("inicio", inicioHoje).lt("inicio", fimHoje)
       .not("status", "in", "(cancelada_paciente,cancelada_profissional)").order("inicio"),
     supabase.from("consultas").select("id", { count: "exact", head: true }).eq("status", "agendada").gte("inicio", fimHoje).lt("inicio", em7dias),
-    supabase.from("consultas").select("valor").eq("pagamento_status", "pendente"),
+    supabase.from("consultas").select("valor").eq("pagamento_status", "pendente").in("status", ["realizada", "falta"]),
     supabase.from("consultas").select("id", { count: "exact", head: true }).eq("status", "falta").gte("inicio", inicioMes),
     supabase.from("pacientes").select("id", { count: "exact", head: true }).eq("ativo", true),
     supabase.from("profissional").select("crp, nome").eq("id", 1).single(),
@@ -30,7 +30,11 @@ export default async function Painel() {
 
   const consultasHoje = (hojeRes.data ?? []) as ConsultaComPaciente[];
   const aReceber = (pendRes.data ?? []).reduce((s, c) => s + Number(c.valor), 0);
-  const precisamApoio = consultasHoje.filter((c) => c.pacientes?.precisa_legenda || c.pacientes?.usa_libras);
+  const precisamApoio = consultasHoje.filter(
+    (c, i, todas) =>
+      (c.pacientes?.precisa_legenda || c.pacientes?.usa_libras) &&
+      todas.findIndex((x) => x.pacientes?.id === c.pacientes?.id) === i,
+  );
 
   const numeros = [
     { rotulo: "Sessões hoje", valor: String(consultasHoje.length), href: "/admin/agenda" },

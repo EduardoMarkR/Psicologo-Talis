@@ -22,10 +22,11 @@ export default async function Financeiro(props: PageProps<"/admin/financeiro">) 
   const mes = typeof sp.mes === "string" && /^\d{4}-\d{2}$/.test(sp.mes) ? sp.mes : diaIso(new Date()).slice(0, 7);
   const ini = deDataEHora(`${mes}-01`, "00:00").toISOString();
   const fim = deDataEHora(`${mesAnterior(mes, 1)}-01`, "00:00").toISOString();
-  const nomeMes = new Date(`${mes}-15T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const mesTexto = new Date(`${mes}-15T12:00:00Z`).toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+  const nomeMes = mesTexto.charAt(0).toUpperCase() + mesTexto.slice(1);
 
   const [{ data: pendentes }, { data: pagos }, { data: doMes }] = await Promise.all([
-    supabase.from("consultas").select(SEL).eq("pagamento_status", "pendente").lte("inicio", new Date().toISOString()).order("inicio"),
+    supabase.from("consultas").select(SEL).eq("pagamento_status", "pendente").in("status", ["realizada", "falta"]).order("inicio"),
     supabase.from("consultas").select(SEL).eq("pagamento_status", "pago").gte("pago_em", ini).lt("pago_em", fim).order("pago_em", { ascending: false }),
     supabase.from("consultas").select("status, valor, pagamento_status").gte("inicio", ini).lt("inicio", fim),
   ]);
@@ -41,7 +42,7 @@ export default async function Financeiro(props: PageProps<"/admin/financeiro">) 
         <h1 className="titulo-pagina">Financeiro</h1>
         <nav aria-label="Escolher mês" className="flex items-center gap-2">
           <Link href={`/admin/financeiro?mes=${mesAnterior(mes, -1)}`} className="btn-contorno btn-pequeno">← Mês anterior</Link>
-          <span className="font-bold capitalize">{nomeMes}</span>
+          <span className="font-bold">{nomeMes}</span>
           <Link href={`/admin/financeiro?mes=${mesAnterior(mes, 1)}`} className="btn-contorno btn-pequeno">Próximo mês →</Link>
         </nav>
       </div>
@@ -63,7 +64,7 @@ export default async function Financeiro(props: PageProps<"/admin/financeiro">) 
               <tbody>
                 {pend.map((c) => (
                   <tr key={c.id}>
-                    <td><Link href={`/admin/consultas/${c.id}`} className="font-bold text-azul-escuro hover:underline capitalize">{dataCurta(c.inicio)} {hora(c.inicio)}</Link></td>
+                    <td><Link href={`/admin/consultas/${c.id}`} className="font-bold text-azul-escuro hover:underline">{dataCurta(c.inicio)} {hora(c.inicio)}</Link></td>
                     <td>{nomeExibicao(c.pacientes)}</td>
                     <td><SeloStatus status={c.status} /></td>
                     <td className="font-bold">{moeda(c.valor)}</td>
@@ -87,7 +88,7 @@ export default async function Financeiro(props: PageProps<"/admin/financeiro">) 
       </section>
 
       <section className="cartao" aria-labelledby="t-pagos">
-        <h2 id="t-pagos" className="text-xl font-bold">Pagamentos recebidos em <span className="capitalize">{nomeMes}</span></h2>
+        <h2 id="t-pagos" className="text-xl font-bold">Pagamentos recebidos em {nomeMes}</h2>
         {pg.length ? (
           <div className="overflow-x-auto">
             <table className="tabela mt-3">
@@ -97,7 +98,7 @@ export default async function Financeiro(props: PageProps<"/admin/financeiro">) 
                   <tr key={c.id}>
                     <td><Link href={`/recibo/${c.id}`} className="font-bold text-azul-escuro hover:underline">Nº {c.recibo_numero}</Link></td>
                     <td>{nomeExibicao(c.pacientes)}</td>
-                    <td className="capitalize">{dataCurta(c.inicio)}</td>
+                    <td>{dataCurta(c.inicio)}</td>
                     <td>{c.forma_pagamento}</td>
                     <td>{moeda(c.valor)}</td>
                   </tr>

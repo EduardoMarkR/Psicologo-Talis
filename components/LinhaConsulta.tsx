@@ -28,7 +28,7 @@ export default function LinhaConsulta({ c }: { c: ConsultaComPaciente }) {
       </span>
       <span className="flex flex-wrap gap-2">
         <SeloStatus status={c.status} />
-        <SeloPagamento status={c.pagamento_status} />
+        {c.status !== "agendada" && <SeloPagamento status={c.pagamento_status} />}
       </span>
       <span className="flex flex-wrap gap-2">
         {aberta && (

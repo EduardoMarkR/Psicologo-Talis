@@ -23,7 +23,7 @@ export default async function MinhasConsultas(props: PageProps<"/paciente">) {
   const todas = (consultas ?? []) as Consulta[];
   const proximas = todas.filter((c) => c.status === "agendada");
   const historico = todas.filter((c) => c.status !== "agendada").reverse();
-  const aPagar = todas.filter((c) => c.pagamento_status === "pendente");
+  const aPagar = todas.filter((c) => c.pagamento_status === "pendente" && (c.status === "realizada" || c.status === "falta"));
   const ok = typeof sp.ok === "string" ? MENSAGENS[sp.ok] : null;
 
   return (
@@ -60,7 +60,7 @@ export default async function MinhasConsultas(props: PageProps<"/paciente">) {
             const aberta = salaAberta(c.inicio, c.fim);
             return (
               <li key={c.id} className={`cartao space-y-3 ${aberta ? "border-2 border-rosa-escuro" : ""}`}>
-                <p className="text-xl font-bold capitalize">{dataHoraPorExtenso(c.inicio)}</p>
+                <p className="text-xl font-bold">{dataHoraPorExtenso(c.inicio)}</p>
                 <p className="text-texto-suave">Sessão online por vídeo · {hora(c.inicio)} às {hora(c.fim)}</p>
                 <div className="flex flex-wrap gap-2">
                   {aberta ? (
@@ -97,7 +97,7 @@ export default async function MinhasConsultas(props: PageProps<"/paciente">) {
               <tbody>
                 {historico.map((c) => (
                   <tr key={c.id}>
-                    <td className="capitalize">{dataCurta(c.inicio)} {hora(c.inicio)}</td>
+                    <td>{dataCurta(c.inicio)} {hora(c.inicio)}</td>
                     <td><SeloStatus status={c.status} /></td>
                     <td>{moeda(c.valor)}</td>
                     <td>

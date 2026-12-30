@@ -74,13 +74,20 @@ Usamos a Netlify porque o plano grátis dela permite uso comercial. O plano grá
 - Dá para entrar **sem câmera e microfone** e conversar só pelo chat.
 - Se algum paciente não conseguir conectar (algumas redes de empresa ou 4G), cadastre um servidor TURN gratuito em `NEXT_PUBLIC_ICE_SERVERS` (veja o `.env.example`).
 
-## Rodar no computador (para testes)
+## Prévia no computador (Supabase no Docker, com dados de exemplo)
+Precisa do Docker Desktop ligado. Os logins de teste estão no topo de [`scripts/seed-local.mjs`](scripts/seed-local.mjs).
 ```powershell
-copy .env.example .env.local   # e preencha
-npm install
-npm run dev
+npx supabase start
+Get-Content supabase\schema.sql -Raw | docker exec -i supabase_db_consultorio-psicologia psql -U postgres -d postgres -q
+npm run dados-exemplo
+$env:NODE_OPTIONS="--experimental-websocket"; npm run dev
 ```
-Abra http://localhost:3000.
+Abra http://localhost:3000. O `.env.local` aponta para o Supabase local (endereço e chaves aparecem em `npx supabase status`).
+`npm run dados-exemplo` recria os dados e uma consulta "acontecendo agora" para testar a sala.
+Para testar a chamada de vídeo, abra o Chrome normal (Talis) e uma janela anônima (paciente).
+O `NODE_OPTIONS` só é necessário com Node 20; no Node 22 ou mais novo (o da Netlify) não precisa.
+
+**Quando o Talis criar a conta no Supabase:** rode o `supabase/schema.sql` no projeto dele (passo 1 acima) e troque as três chaves do `.env.local`. Os dados de exemplo **não** vão para a conta dele.
 
 ## Estrutura
 - `supabase/schema.sql`: tabelas, regra das 24h, faltas automáticas, segurança (cada paciente só vê o que é dele).
