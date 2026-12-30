@@ -1,0 +1,11 @@
+# Configuração da Netlify (plano gratuito permite uso comercial).
+[build]
+  command = "npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Adaptador oficial do Next.js na Netlify (versão fixada no package.json)
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

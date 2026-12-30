@@ -8,7 +8,7 @@ Sistema do psicólogo **Talis** (atendimento social), com:
 - **Google Agenda:** as consultas aparecem na agenda do Talis, e os compromissos dele bloqueiam horários para os pacientes.
 - **Acessibilidade em todo o site:** VLibras (Libras), alto contraste, tamanho do texto, espaçamento, leitura da página em voz alta, navegação por teclado, leitor de tela e fonte Atkinson Hyperlegible (feita para baixa visão).
 
-Custo: **R$ 0/mês** nos planos gratuitos da Vercel e do Supabase. O vídeo não passa por servidor pago.
+Custo: **R$ 0/mês** nos planos gratuitos da Netlify e do Supabase, que permitem uso comercial. O vídeo não passa por servidor pago.
 
 ---
 
@@ -38,11 +38,13 @@ O Talis pode corrigir qualquer situação manualmente (falta justificada, dispen
    **O primeiro usuário criado vira o administrador automaticamente.**
 6. Em **Project Settings → API**, copie a *Project URL*, a chave *anon/publishable* e a chave *service_role/secret*.
 
-### 2. Vercel (hospedagem): grátis
-1. Suba esta pasta para um repositório no GitHub.
-2. Em https://vercel.com, clique em **Add New → Project** e importe o repositório.
-3. Em **Environment Variables**, cadastre as variáveis do arquivo [`.env.example`](.env.example).
-4. Clique em **Deploy**. Depois, coloque o endereço final em `NEXT_PUBLIC_SITE_URL` e faça o deploy de novo.
+### 2. Netlify (hospedagem): grátis
+Usamos a Netlify porque o plano grátis dela permite uso comercial. O plano grátis da Vercel é só para uso pessoal.
+1. Em https://app.netlify.com, clique em **Add new project → Import an existing project → GitHub** e escolha o repositório `Psicologo-Talis`.
+   As configurações de build já vêm do arquivo [`netlify.toml`](netlify.toml). Não precisa mudar nada.
+2. Antes de publicar, em **Environment variables**, cadastre as variáveis do arquivo [`.env.example`](.env.example).
+3. Clique em **Deploy**. Depois, coloque o endereço final (ex.: `https://psicologo-talis.netlify.app`) em `NEXT_PUBLIC_SITE_URL` e publique de novo em **Deploys → Trigger deploy**.
+4. Cada push no GitHub publica o site de novo automaticamente.
 
 ### 3. Google Agenda (opcional): grátis
 1. Em https://console.cloud.google.com crie um projeto e ative a **Google Calendar API**.
@@ -50,8 +52,8 @@ O Talis pode corrigir qualquer situação manualmente (falta justificada, dispen
    Depois clique em **Publicar app** (status “Em produção”). Se ficar em “Teste”, a conexão expira a cada 7 dias.
    O Google vai mostrar o aviso “app não verificado” no momento de conectar. Isso é normal: clique em *Avançado → Acessar*. Só o Talis passa por essa tela.
 3. Em **Credenciais → Criar credenciais → ID do cliente OAuth** (*Aplicativo da Web*), em *URIs de redirecionamento autorizados*, adicione:
-   `https://SEU-SITE.vercel.app/api/google/retorno` (e `http://localhost:3000/api/google/retorno` para testes).
-4. Copie o *ID do cliente* e a *Chave secreta* para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` na Vercel e faça o deploy de novo.
+   `https://SEU-SITE.netlify.app/api/google/retorno` (e `http://localhost:3000/api/google/retorno` para testes).
+4. Copie o *ID do cliente* e a *Chave secreta* para `GOOGLE_CLIENT_ID` e `GOOGLE_CLIENT_SECRET` na Netlify e publique de novo.
 5. No site, entre como Talis → **Configurações → Conectar Google Agenda**.
 
 ### 4. Primeiro uso (Talis)
