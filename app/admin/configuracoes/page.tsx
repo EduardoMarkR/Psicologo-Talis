@@ -86,10 +86,11 @@ export default async function Configuracoes(props: PageProps<"/admin/configuraco
           {campo("email", "E-mail profissional", { type: "email" })}
           {campo("cidade", "Cidade/UF", {}, "Usada no recibo: “São Paulo/SP, 30 de dezembro de 2026”.")}
           <div className="md:col-span-2">{campo("endereco", "Endereço (opcional, para o recibo)")}</div>
-          {campo("valor_padrao", "Valor padrão da sessão (R$)", { inputMode: "decimal" }, "Use 0 se o atendimento é gratuito.")}
           {campo("duracao_min", "Duração da sessão (minutos)", { type: "number", min: 15, max: 180 })}
           {campo("intervalo_min", "Intervalo entre sessões (minutos)", { type: "number", min: 0, max: 120 })}
           <div className="aviso-info md:col-span-2">
+            O valor da sessão é definido em cada paciente, no cadastro dele.
+            <br />
             Regra fixa: o paciente só desmarca ou reagenda com <strong>{cfg?.antecedencia_horas ?? 24} horas</strong> de antecedência.
             Se não entrar na sala, a sessão vira falta não justificada e é cobrada.
           </div>

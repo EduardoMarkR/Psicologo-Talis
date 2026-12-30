@@ -62,12 +62,21 @@ function dadosPaciente(f: FormData) {
   };
 }
 
+/** Cada paciente tem o próprio valor (não existe valor padrão). 0 = gratuito. */
+function validarValor(v: number | null) {
+  if (v === null) return "Informe o valor da sessão deste paciente (use 0 para atendimento gratuito).";
+  if (Number.isNaN(v) || v < 0) return "Valor inválido. Use só números, por exemplo 60 ou 75,50.";
+  return null;
+}
+
 // ---------------------------------------------------------------- Pacientes
 
 export async function criarPaciente(_: Resultado, f: FormData): Promise<Resultado> {
   const { supabase } = await exigirAdmin();
   const dados = dadosPaciente(f);
   if (!dados.nome) return { erro: "Informe o nome." };
+  const erroValor = validarValor(dados.valor_sessao);
+  if (erroValor) return { erro: erroValor };
 
   const { data, error } = await supabase.from("pacientes").insert(dados).select("id").single();
   if (error) return { erro: erroBanco(error.message, error.code) };
@@ -80,6 +89,8 @@ export async function atualizarPaciente(id: string, _: Resultado, f: FormData): 
   const { supabase } = await exigirAdmin();
   const dados = { ...dadosPaciente(f), ativo: bool(f, "ativo") };
   if (!dados.nome) return { erro: "Informe o nome." };
+  const erroValor = validarValor(dados.valor_sessao);
+  if (erroValor) return { erro: erroValor };
   const { error } = await supabase.from("pacientes").update(dados).eq("id", id);
   if (error) return { erro: erroBanco(error.message, error.code) };
   atualizarTelas();
@@ -143,12 +154,17 @@ export async function agendarConsulta(_: Resultado, f: FormData): Promise<Result
   if (!pacienteId || !dia || !horaIni) return { erro: "Escolha o paciente, o dia e o horário." };
 
   const [{ data: cfg }, { data: pac }] = await Promise.all([
-    supabase.from("profissional").select("valor_padrao, duracao_min").eq("id", 1).single(),
+    supabase.from("profissional").select("duracao_min").eq("id", 1).single(),
     supabase.from("pacientes").select("valor_sessao").eq("id", pacienteId).single(),
   ]);
   const duracao = cfg?.duracao_min ?? 50;
+  // Valor desta consulta: o digitado no formulário ou, se vazio, o valor cadastrado do paciente.
   const valorInformado = num(f, "valor");
-  const valor = valorInformado ?? pac?.valor_sessao ?? cfg?.valor_padrao ?? 0;
+  const valor = valorInformado ?? (pac?.valor_sessao === null || pac?.valor_sessao === undefined ? null : Number(pac.valor_sessao));
+  const erroValor = validarValor(valor);
+  if (erroValor || valor === null) {
+    return { erro: valorInformado === null ? "Este paciente ainda não tem valor cadastrado. Informe o valor desta sessão." : erroValor! };
+  }
 
   const linhas = Array.from({ length: repetir }, (_, i) => {
     const inicio = deDataEHora(somarDias(dia, i * 7), horaIni);
@@ -307,7 +323,6 @@ export async function salvarConfiguracoes(_: Resultado, f: FormData): Promise<Re
       email: txt(f, "email"),
       cidade: txt(f, "cidade"),
       endereco: txt(f, "endereco"),
-      valor_padrao: num(f, "valor_padrao") ?? 0,
       duracao_min: num(f, "duracao_min") ?? 50,
       intervalo_min: num(f, "intervalo_min") ?? 10,
       atualizado_em: new Date().toISOString(),

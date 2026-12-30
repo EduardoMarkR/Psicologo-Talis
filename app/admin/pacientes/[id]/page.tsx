@@ -45,7 +45,8 @@ export default async function DetalhePaciente(props: PageProps<"/admin/pacientes
           <p className="text-texto-suave">
             {p.pronomes && `${p.pronomes} · `}
             {p.nome_social && `Nome civil: ${p.nome} · `}
-            {p.ativo ? "Ativo" : "Inativo"}
+            {p.ativo ? "Ativo" : "Inativo"} ·{" "}
+            {p.valor_sessao === null ? "valor da sessão não definido" : Number(p.valor_sessao) === 0 ? "atendimento gratuito" : `sessão ${moeda(p.valor_sessao)}`}
           </p>
         </div>
         <Link href="/admin/agenda#nova" className="btn-primario">Agendar consulta</Link>

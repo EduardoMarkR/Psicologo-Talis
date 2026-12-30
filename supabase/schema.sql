@@ -21,13 +21,14 @@ create table if not exists public.profissional (
   email text default '',
   cidade text default '',
   endereco text default '',
-  valor_padrao numeric(10,2) not null default 0,
   duracao_min int not null default 50 check (duracao_min between 15 and 180),
   intervalo_min int not null default 10 check (intervalo_min between 0 and 120),
   antecedencia_horas int not null default 24 check (antecedencia_horas >= 0),
   atualizado_em timestamptz not null default now()
 );
 insert into public.profissional (id) values (1) on conflict (id) do nothing;
+-- Não existe valor fixo de sessão: cada paciente tem o seu (pacientes.valor_sessao)
+alter table public.profissional drop column if exists valor_padrao;
 
 -- Perfil de cada login (admin = Talis, paciente = pacientes)
 create table if not exists public.perfis (
@@ -49,7 +50,7 @@ create table if not exists public.pacientes (
   cpf text default '',
   data_nascimento date,
   contato_emergencia text default '',
-  valor_sessao numeric(10,2),             -- vazio = usa o valor padrão (pode ser 0 no atendimento social)
+  valor_sessao numeric(10,2),             -- valor deste paciente (0 = gratuito); o sistema exige preencher
   ativo boolean not null default true,
   -- Acessibilidade
   precisa_legenda boolean not null default false,

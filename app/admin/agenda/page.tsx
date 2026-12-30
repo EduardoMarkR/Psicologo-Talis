@@ -3,7 +3,7 @@ import Link from "next/link";
 import FormAcao from "@/components/FormAcao";
 import LinhaConsulta from "@/components/LinhaConsulta";
 import { exigirAdmin } from "@/lib/auth";
-import { data, deDataEHora, diaIso, diaPorExtenso, inicioDaSemana, somarDias } from "@/lib/datas";
+import { data, deDataEHora, diaIso, diaPorExtenso, inicioDaSemana, moeda, somarDias } from "@/lib/datas";
 import { nomeExibicao, type ConsultaComPaciente } from "@/lib/tipos";
 import { agendarConsulta } from "../actions";
 
@@ -25,10 +25,9 @@ export default async function Agenda(props: PageProps<"/admin/agenda">) {
     .order("inicio");
   if (!mostrarCanceladas) consulta = consulta.not("status", "in", "(cancelada_paciente,cancelada_profissional)");
 
-  const [{ data: consultas }, { data: pacientes }, { data: cfg }] = await Promise.all([
+  const [{ data: consultas }, { data: pacientes }] = await Promise.all([
     consulta,
-    supabase.from("pacientes").select("id, nome, nome_social").eq("ativo", true).order("nome"),
-    supabase.from("profissional").select("valor_padrao").eq("id", 1).single(),
+    supabase.from("pacientes").select("id, nome, nome_social, valor_sessao").eq("ativo", true).order("nome"),
   ]);
 
   const dias = Array.from({ length: 7 }, (_, i) => somarDias(semana, i));
@@ -83,7 +82,12 @@ export default async function Agenda(props: PageProps<"/admin/agenda">) {
               <label htmlFor="paciente_id" className="rotulo">Paciente</label>
               <select id="paciente_id" name="paciente_id" required className="campo">
                 <option value="">Escolha…</option>
-                {pacientes.map((p) => <option key={p.id} value={p.id}>{nomeExibicao(p)}</option>)}
+                {pacientes.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {nomeExibicao(p)} —{" "}
+                    {p.valor_sessao === null ? "sem valor cadastrado" : Number(p.valor_sessao) === 0 ? "gratuito" : moeda(p.valor_sessao)}
+                  </option>
+                ))}
               </select>
             </div>
             <div>
@@ -95,8 +99,8 @@ export default async function Agenda(props: PageProps<"/admin/agenda">) {
               <input id="hora" name="hora" type="time" required step={300} className="campo" />
             </div>
             <div>
-              <label htmlFor="valor" className="rotulo">Valor (R$)</label>
-              <span id="valor-ajuda" className="ajuda">Vazio = valor do paciente ou padrão ({String(cfg?.valor_padrao ?? 0)}). Use 0 para sessão gratuita.</span>
+              <label htmlFor="valor" className="rotulo">Valor desta sessão (R$)</label>
+              <span id="valor-ajuda" className="ajuda">Deixe vazio para usar o valor cadastrado do paciente. Use 0 para sessão gratuita.</span>
               <input id="valor" name="valor" inputMode="decimal" aria-describedby="valor-ajuda" className="campo" />
             </div>
             <div>

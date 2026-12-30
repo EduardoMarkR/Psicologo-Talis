@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SelosAcessibilidade } from "@/components/Selos";
 import { exigirAdmin } from "@/lib/auth";
+import { moeda } from "@/lib/datas";
 import { nomeExibicao, type Paciente } from "@/lib/tipos";
 
 export const metadata: Metadata = { title: "Pacientes" };
@@ -51,6 +52,7 @@ export default async function Pacientes(props: PageProps<"/admin/pacientes">) {
             <tr>
               <th scope="col">Nome</th>
               <th scope="col">Contato</th>
+              <th scope="col">Valor da sessão</th>
               <th scope="col">Acessibilidade</th>
               <th scope="col">Portal</th>
               <th scope="col">A pagar</th>
@@ -64,6 +66,7 @@ export default async function Pacientes(props: PageProps<"/admin/pacientes">) {
                   {p.pronomes && <span className="block text-sm text-texto-suave">{p.pronomes}</span>}
                 </td>
                 <td className="text-sm">{p.telefone}<br />{p.email}</td>
+                <td>{p.valor_sessao === null ? <span className="selo-amarelo">Definir valor</span> : Number(p.valor_sessao) === 0 ? "Gratuito" : moeda(p.valor_sessao)}</td>
                 <td><SelosAcessibilidade p={p} /></td>
                 <td>{p.user_id ? <span className="selo-verde">Com acesso</span> : <span className="selo-cinza">Sem acesso</span>}</td>
                 <td>{devendo.get(p.id) ? <span className="selo-amarelo">{devendo.get(p.id)!.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</span> : "—"}</td>

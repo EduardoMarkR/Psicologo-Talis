@@ -44,7 +44,7 @@ ok(await db.from("perfis").upsert({ id: talisId, papel: "admin", trocar_senha: f
 ok(
   await db
     .from("profissional")
-    .update({ nome: "Talis", crp: "06/000000 (exemplo)", cpf: "000.000.000-00", cidade: "São Paulo/SP", valor_padrao: 80, duracao_min: 50, intervalo_min: 10 })
+    .update({ nome: "Talis", crp: "06/000000 (exemplo)", cpf: "000.000.000-00", cidade: "São Paulo/SP", duracao_min: 50, intervalo_min: 10 })
     .eq("id", 1),
 );
 
@@ -66,7 +66,7 @@ const [ana] = ok(
     .from("pacientes")
     .insert({
       user_id: anaUser, nome: "Ana Paula Souza", nome_social: "Ana", pronomes: "ela/dela", email: "ana@teste.local",
-      telefone: "(11) 90000-0001", precisa_legenda: true, usa_libras: true, ler_mensagens_em_voz: false,
+      telefone: "(11) 90000-0001", valor_sessao: 80, precisa_legenda: true, usa_libras: true, ler_mensagens_em_voz: false,
     })
     .select("id"),
 );

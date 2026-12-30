@@ -57,8 +57,8 @@ Usamos a Netlify porque o plano grátis dela permite uso comercial. O plano grá
 5. No site, entre como Talis → **Configurações → Conectar Google Agenda**.
 
 ### 4. Primeiro uso (Talis)
-1. **Configurações:** preencha CRP, CPF, cidade, valor padrão e os **horários de atendimento**.
-2. **Pacientes → Novo paciente:** cadastre (nome social, pronomes, acessibilidade).
+1. **Configurações:** preencha CRP, CPF, cidade e os **horários de atendimento**.
+2. **Pacientes → Novo paciente:** cadastre nome social, pronomes, acessibilidade e o **valor da sessão daquele paciente**. Não existe valor fixo: cada caso tem o seu, e 0 é atendimento gratuito.
 3. Na ficha do paciente, clique em **Criar acesso do paciente**. O sistema gera uma senha provisória e já monta a mensagem para mandar pelo WhatsApp.
 4. **Agenda → Agendar consulta** (dá para repetir toda semana).
 

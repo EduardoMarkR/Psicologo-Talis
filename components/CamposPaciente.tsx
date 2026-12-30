@@ -48,9 +48,19 @@ export default function CamposPaciente({ p }: { p?: Partial<Paciente> }) {
           <input id="cpf" name="cpf" inputMode="numeric" defaultValue={p?.cpf} aria-describedby="cpf-ajuda" className="campo" />
         </div>
         <div>
-          <label htmlFor="valor_sessao" className="rotulo">Valor da sessão (R$)</label>
-          <span id="vs-ajuda" className="ajuda">Vazio = valor padrão. 0 = gratuito.</span>
-          <input id="valor_sessao" name="valor_sessao" inputMode="decimal" defaultValue={p?.valor_sessao ?? ""} aria-describedby="vs-ajuda" className="campo" />
+          <label htmlFor="valor_sessao" className="rotulo">Valor da sessão deste paciente (R$) *</label>
+          <span id="vs-ajuda" className="ajuda">Cada paciente tem o seu valor. Use 0 para atendimento gratuito.</span>
+          <input
+            id="valor_sessao"
+            name="valor_sessao"
+            inputMode="decimal"
+            required
+            pattern="[0-9]+([,.][0-9]{1,2})?"
+            placeholder="ex.: 60 ou 0"
+            defaultValue={p?.valor_sessao ?? ""}
+            aria-describedby="vs-ajuda"
+            className="campo"
+          />
         </div>
         <div className="md:col-span-2">
           <label htmlFor="contato_emergencia" className="rotulo">Contato de emergência</label>

@@ -17,7 +17,6 @@ export interface Profissional {
   email: string;
   cidade: string;
   endereco: string;
-  valor_padrao: number;
   duracao_min: number;
   intervalo_min: number;
   antecedencia_horas: number;
