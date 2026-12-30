@@ -44,3 +44,7 @@ next-env.d.ts
 
 # netlify
 .netlify
+
+# cópias do banco (dados de saúde)
+dados*.sql
+*.7z

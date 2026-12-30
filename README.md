@@ -89,6 +89,30 @@ O `NODE_OPTIONS` só é necessário com Node 20; no Node 22 ou mais novo (o da N
 
 **Quando o Talis criar a conta no Supabase:** rode o `supabase/schema.sql` no projeto dele (passo 1 acima) e troque as três chaves do `.env.local`. Os dados de exemplo **não** vão para a conta dele.
 
+## Backup (cópia semanal grátis)
+O plano grátis do Supabase não faz cópia de segurança. Toda segunda às 03:00, o GitHub copia os dados do consultório (pacientes, consultas, recibos, anotações e logins) num arquivo `.7z` **protegido por senha** (AES-256). A cópia fica guardada por 90 dias.
+
+**Configurar (uma vez):**
+1. No Supabase: **Connect** → **Session pooler** → copie a conexão (`postgresql://postgres.xxxx:[SENHA]@...pooler.supabase.com:5432/postgres`) e troque `[SENHA]` pela senha do banco. Use o *Session pooler*: a conexão "Direct" não funciona no GitHub.
+2. Crie uma senha forte para os arquivos de backup e guarde num lugar seguro (com o Talis). **Sem ela, não dá para abrir as cópias.**
+3. No GitHub: **Settings → Secrets and variables → Actions → New repository secret**. Crie `BANCO_URL` com a conexão do passo 1 e `BACKUP_SENHA` com a senha do passo 2.
+4. Em **Actions → Backup semanal → Run workflow**, faça a primeira cópia e confira se ela termina em verde.
+
+**Baixar uma cópia:** em **Actions → Backup semanal**, abra uma execução e baixe o arquivo em **Artifacts**. Abra com o [7-Zip](https://www.7-zip.org) (grátis) usando a senha.
+
+**Restaurar** (por exemplo, num projeto Supabase novo):
+1. Rode o `supabase/schema.sql` no projeto novo. **Não crie nenhum login antes.**
+2. Extraia o `dados.sql` do `.7z` e rode, com a conexão do projeto novo:
+   ```powershell
+   docker run --rm -v "${PWD}:/w" -w /w postgres:18 psql "CONEXAO" -1 -v ON_ERROR_STOP=1 -f scripts/restaurar-preparar.sql -f dados.sql
+   ```
+   O `dados.sql` precisa estar na pasta do projeto. Rode o comando ali e apague o arquivo depois. Os logins e senhas voltam como eram.
+3. Se o Google Agenda estava conectado, conecte de novo em Configurações.
+
+**Cuidados:**
+- O arquivo `dados.sql` aberto tem dados de saúde. Não deixe ele solto no computador nem mande por WhatsApp ou e-mail.
+- O GitHub desliga rotinas agendadas de repositórios públicos que ficam 60 dias sem nenhuma alteração, e avisa por e-mail. Basta religar em Actions.
+
 ## Estrutura
 - `supabase/schema.sql`: tabelas, regra das 24h, faltas automáticas, segurança (cada paciente só vê o que é dele).
 - `app/admin`: área do Talis. `app/paciente`: área do paciente. `app/sala/[id]`: chamada de vídeo.

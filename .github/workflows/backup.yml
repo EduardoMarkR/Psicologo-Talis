@@ -1,0 +1,53 @@
+# Cópia semanal dos dados do consultório, criptografada com senha (7-Zip, AES-256).
+# Fica em "Actions → Backup semanal → (execução) → Artifacts" por 90 dias.
+# Configuração e restauração: veja "Backup" no README.
+name: Backup semanal
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # toda segunda às 03:00 (horário de Brasília)
+  workflow_dispatch: # botão "Run workflow" para fazer uma cópia na hora
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir configuração
+        env:
+          BANCO_URL: ${{ secrets.BANCO_URL }}
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          if [ -z "$BANCO_URL" ] || [ -z "$BACKUP_SENHA" ]; then
+            echo "::error::Cadastre os segredos BANCO_URL e BACKUP_SENHA (veja Backup no README)."
+            exit 1
+          fi
+
+      - name: Copiar os dados do banco
+        env:
+          BANCO_URL: ${{ secrets.BANCO_URL }}
+        run: |
+          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/w" -w /w -e BANCO_URL postgres:18 \
+            bash scripts/backup.sh dados.sql
+
+      - name: Criptografar com senha
+        env:
+          BACKUP_SENHA: ${{ secrets.BACKUP_SENHA }}
+        run: |
+          command -v 7z >/dev/null || sudo apt-get install -y -qq p7zip-full
+          nome="consultorio-$(TZ=America/Sao_Paulo date +%Y-%m-%d).7z"
+          7z a -t7z -mhe=on -p"$BACKUP_SENHA" "$nome" dados.sql > /dev/null
+          shred -u dados.sql
+          echo "ARQUIVO=$nome" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARQUIVO }}
+          path: ${{ env.ARQUIVO }}
+          retention-days: 90
+          if-no-files-found: error
