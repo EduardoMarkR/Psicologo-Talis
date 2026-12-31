@@ -1,8 +1,8 @@
-﻿import Image from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import Topo from "@/components/Topo";
 import { FAQ, SITE } from "@/lib/site";
-import { criarClienteServidor } from "@/lib/supabase/server";
+import { carregarApresentacao } from "@/lib/vitrine";
 
 const RECURSOS = [
   { icone: "💬", titulo: "Legenda ao vivo", texto: "O que é falado na sessão aparece escrito na tela, na hora. Nada é gravado." },
@@ -27,8 +27,7 @@ function Paragrafos({ texto }: { texto: string }) {
 }
 
 export default async function Inicio() {
-  const supabase = await criarClienteServidor();
-  const { data } = await supabase.rpc("pagina_inicial").maybeSingle<Apresentacao>();
+  const data: Apresentacao | null = await carregarApresentacao();
   const temSobre = Boolean(data?.sobre?.trim() || data?.metodologia?.trim());
   const nome = data?.nome || SITE.nome;
 

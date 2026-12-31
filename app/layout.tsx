@@ -3,6 +3,7 @@ import { Atkinson_Hyperlegible } from "next/font/google";
 import { SCRIPT_PREFS } from "@/components/Acessibilidade";
 import VLibras from "@/components/VLibras";
 import { SITE } from "@/lib/site";
+import { MODO_VITRINE } from "@/lib/vitrine";
 import "./globals.css";
 
 // Fonte criada para pessoas com baixa visão: letras fáceis de diferenciar.
@@ -15,7 +16,7 @@ const atkinson = Atkinson_Hyperlegible({
 export const metadata: Metadata = {
   title: { default: `${SITE.nome} · ${SITE.titulo}`, template: `%s · ${SITE.nome}` },
   description: SITE.descricao,
-  robots: { index: true, follow: true },
+  robots: MODO_VITRINE ? { index: false, follow: false } : { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

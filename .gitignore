@@ -51,3 +51,5 @@ dados*.sql
 
 # capturas para mostrar ao cliente
 opcoes-para-o-talis/
+.vercel
+.env*

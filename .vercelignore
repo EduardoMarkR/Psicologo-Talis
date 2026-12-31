@@ -1,0 +1,8 @@
+﻿# Não enviar para a Vercel
+.env*
+!.env.example
+opcoes-para-o-talis
+supabase/.temp
+supabase/.branches
+dados*.sql
+*.7z

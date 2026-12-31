@@ -1,8 +1,19 @@
 ﻿import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { CAMINHOS_VITRINE, MODO_VITRINE } from "@/lib/vitrine";
 
 // Renova a sessão do Supabase a cada requisição e protege as áreas logadas.
 export async function proxy(request: NextRequest) {
+  // Prévia sem banco: só as páginas iniciais; o resto mostra o aviso de /vitrine.
+  if (MODO_VITRINE) {
+    const caminho = request.nextUrl.pathname;
+    const resposta = CAMINHOS_VITRINE.includes(caminho)
+      ? NextResponse.next()
+      : NextResponse.rewrite(new URL("/vitrine", request.url));
+    resposta.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return resposta;
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(

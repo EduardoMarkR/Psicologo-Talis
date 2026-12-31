@@ -8,7 +8,7 @@ import Paragrafos from "@/components/Paragrafos";
 import Rodape from "@/components/Rodape";
 import Topo from "@/components/Topo";
 import { CARTAO, FAQ, SITE } from "@/lib/site";
-import { criarClienteServidor } from "@/lib/supabase/server";
+import { carregarApresentacao } from "@/lib/vitrine";
 
 // Letra de pincel do cartão: usada só no nome e nas frases curtas.
 const pincel = Kaushan_Script({ subsets: ["latin"], weight: "400", variable: "--font-pincel" });
@@ -81,8 +81,7 @@ function Pinceladas({ className = "" }: { className?: string }) {
 }
 
 export default async function InicioNovo() {
-  const supabase = await criarClienteServidor();
-  const { data } = await supabase.rpc("pagina_inicial").maybeSingle<Apresentacao>();
+  const data: Apresentacao | null = await carregarApresentacao();
   const nome = data?.nome || SITE.nome;
   const crp = data?.crp && !data.crp.includes("exemplo") ? data.crp : "";
   const temSobre = Boolean(data?.sobre?.trim() || data?.metodologia?.trim());

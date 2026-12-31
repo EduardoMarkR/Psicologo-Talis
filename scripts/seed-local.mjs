@@ -43,7 +43,7 @@ ok(await db.from("disponibilidade").delete().neq("id", "00000000-0000-0000-0000-
 const talisId = await criarLogin("talis@teste.local", "Talis@2026", "Talis");
 ok(await db.from("perfis").upsert({ id: talisId, papel: "admin", trocar_senha: false }));
 // Foto do Talis (no Supabase real ele envia pela tela Configurações)
-const foto = await readFile(new URL("./exemplo/talis.jpg", import.meta.url));
+const foto = await readFile(new URL("../public/talis.jpg", import.meta.url));
 ok(await db.storage.from("site").upload("profissional/talis.jpg", foto, { contentType: "image/jpeg", upsert: true }));
 const fotoUrl = db.storage.from("site").getPublicUrl("profissional/talis.jpg").data.publicUrl;
 
