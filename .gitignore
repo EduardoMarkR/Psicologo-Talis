@@ -48,3 +48,6 @@ next-env.d.ts
 # cópias do banco (dados de saúde)
 dados*.sql
 *.7z
+
+# capturas para mostrar ao cliente
+opcoes-para-o-talis/

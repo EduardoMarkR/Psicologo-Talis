@@ -7,8 +7,22 @@ export const SITE = {
   chamada: "Psicoterapia online, acessível e acolhedora.",
   descricao:
     "Atendimento psicológico por vídeo, com legenda ao vivo, chat por texto e espaço para Libras. Um lugar seguro para todas as pessoas, inclusive LGBTQIA+ e pessoas com deficiência.",
-  whatsapp: "", // ex.: "5511999999999" — aparece o botão "Falar no WhatsApp" quando preenchido
+  whatsapp: "5511993298896", // aparece o botão "Falar no WhatsApp"; deixe "" para esconder
+  telefone: "(11) 99329-8896",
 };
+
+/** Textos do cartão de divulgação do Talis, usados na página nova (/novo). */
+export const CARTAO = {
+  frase: "Cuidar da sua história também é um ato de resistência.",
+  slogan: "Um espaço seguro para ser quem você é.",
+  valores: ["Escuta", "Respeito", "Autenticidade", "Bem-estar"],
+  areas: [
+    { icone: "cerebro", titulo: "Fenomenologia Existencial", texto: "Partimos de como você vive e sente a sua própria história." },
+    { icone: "coracao", titulo: "Diversidade e Inclusão", texto: "Identidade de gênero, diversidade sexual e pessoas com deficiência." },
+    { icone: "acolhimento", titulo: "Acolhimento e Escuta Ativa", texto: "Um espaço sem julgamentos, no seu tempo." },
+    { icone: "infinito", titulo: "Não Monogamia e Sexualidades", texto: "Relações afetivas não convencionais e sexualidades." },
+  ],
+} as const;
 
 /** Perguntas frequentes da página inicial. */
 export const FAQ: { pergunta: string; resposta: string }[] = [

@@ -5,6 +5,7 @@
 //   Admin (Talis):  talis@teste.local  /  Talis@2026
 //   Paciente Ana:   ana@teste.local    /  Paciente@2026   (precisa de legenda, usa Libras)
 //   Paciente Bruno: bruno@teste.local  /  Paciente@2026   (prefere chat, atendimento gratuito)
+import { readFile } from "node:fs/promises";
 import { createClient } from "@supabase/supabase-js";
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -41,14 +42,27 @@ ok(await db.from("disponibilidade").delete().neq("id", "00000000-0000-0000-0000-
 // 1) Talis (primeiro login = admin)
 const talisId = await criarLogin("talis@teste.local", "Talis@2026", "Talis");
 ok(await db.from("perfis").upsert({ id: talisId, papel: "admin", trocar_senha: false }));
+// Foto do Talis (no Supabase real ele envia pela tela Configurações)
+const foto = await readFile(new URL("./exemplo/talis.jpg", import.meta.url));
+ok(await db.storage.from("site").upload("profissional/talis.jpg", foto, { contentType: "image/jpeg", upsert: true }));
+const fotoUrl = db.storage.from("site").getPublicUrl("profissional/talis.jpg").data.publicUrl;
+
 ok(
   await db
     .from("profissional")
     .update({
-      nome: "Talis", crp: "06/000000 (exemplo)", cpf: "000.000.000-00", cidade: "São Paulo/SP", duracao_min: 50, intervalo_min: 10,
-      // Textos de EXEMPLO da seção "Sobre" — o Talis troca pelos dele em Configurações
-      sobre: "[Texto de exemplo] Sou psicólogo e atendo online pessoas de todo o Brasil.\n\nTrabalho com a comunidade LGBTQIA+ e com pessoas com deficiência, buscando um espaço de escuta acolhedor, sem julgamentos.",
-      metodologia: "[Texto de exemplo] Aqui o Talis conta sua abordagem (por exemplo, a linha teórica que segue) e como são as sessões: duração, frequência e o que esperar do processo.",
+      nome: "Talis Kylian Teixeira", crp: "06/164015", cpf: "000.000.000-00", cidade: "São Paulo/SP", duracao_min: 50, intervalo_min: 10,
+      foto_url: fotoUrl,
+      foto_descricao: "Talis sorrindo, de chapéu preto, óculos e camisa preta, na frente de uma bandeira trans.",
+      // Texto de apresentação enviado pelo Talis
+      sobre:
+        "Meu nome é Talis Kylian Teixeira de Souza (CRP 06/164015). Minha trajetória profissional tem sido dedicada ao cuidado de pessoas em situação de vulnerabilidade, especialmente populações LGBTQIA+, e à construção de práticas de acolhimento, manejo de crise e clínica ampliada nos territórios onde atuo.\n\n" +
+        "Atuo desde 2020 no Projeto Cores, realizando atendimentos psicológicos para pessoas LGBTQIA+ em sofrimento psíquico e vulnerabilidade social, com foco em identidade de gênero, diversidade sexual, relações afetivas não convencionais e situações de crise. Também integro a equipe da Casa 1 desde 2019, onde desenvolvo ações comunitárias, apoio psicossocial e articulação com a rede de saúde e assistência social.\n\n" +
+        "Minha formação e experiência incluem plantão psicológico, condução de grupos, oficinas terapêuticas, psicodiagnóstico, intervenções fenomenológicas, além de vivência em hospitais psiquiátricos e em Psicologia Social. Trabalhar com populações minorizadas fortaleceu minha compreensão sobre cuidado intersetorial, redução de danos, direitos humanos e a importância de práticas que respeitam singularidades e trajetórias.",
+      // RASCUNHO escrito a partir do cartão — o Talis revisa em Configurações
+      metodologia:
+        "Meu trabalho se orienta pela Fenomenologia Existencial: parto de como você vive e sente a sua própria história, sem rótulos prontos e sem julgamentos. A sessão é um espaço de acolhimento e escuta ativa, em que construímos juntos o cuidado de que você precisa.\n\n" +
+        "Atendo especialmente questões ligadas a identidade de gênero, diversidade sexual, não monogamia e sexualidades, relações afetivas e momentos de crise, sempre respeitando seu nome social, seus pronomes e a sua trajetória.",
     })
     .eq("id", 1),
 );

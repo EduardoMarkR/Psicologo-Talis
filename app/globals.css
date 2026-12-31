@@ -114,6 +114,37 @@ body {
 }
 html.alto-contraste .faixa-trans { background: #fff; }
 
+/* ---- Página nova (/novo), no estilo do cartão de divulgação ---- */
+/* Fundo de aquarela azul e rosa */
+.aquarela {
+  background:
+    radial-gradient(ellipse 45% 60% at 8% 15%, color-mix(in srgb, var(--azul) 45%, transparent), transparent 70%),
+    radial-gradient(ellipse 40% 55% at 92% 10%, color-mix(in srgb, var(--rosa) 55%, transparent), transparent 70%),
+    radial-gradient(ellipse 50% 50% at 85% 95%, color-mix(in srgb, var(--azul) 40%, transparent), transparent 70%),
+    radial-gradient(ellipse 45% 50% at 10% 95%, color-mix(in srgb, var(--rosa) 50%, transparent), transparent 70%),
+    var(--fundo);
+}
+/* Anel de aquarela em volta do logo e da foto */
+.anel-aquarela {
+  background: conic-gradient(from 200deg, var(--azul), var(--rosa), #fff, var(--rosa), var(--azul));
+  box-shadow: 0 0 40px color-mix(in srgb, var(--rosa) 60%, transparent);
+}
+/* Letra de pincel: só em títulos curtos e grandes */
+.letra-pincel { font-family: var(--font-pincel), var(--font-atkinson), sans-serif; font-weight: 400; }
+/* Traços de pincel rosa e azul */
+.pinceladas { display: block; height: 14px; position: relative; }
+.pinceladas > span { position: absolute; left: 0; right: 0; height: 4px; border-radius: 999px; }
+.pinceladas > span:first-child { top: 2px; background: linear-gradient(90deg, transparent, #ec4899 20%, #f472b6 70%, transparent); transform: rotate(-1.5deg); }
+.pinceladas > span:last-child { top: 8px; left: 18%; background: linear-gradient(90deg, transparent, #38bdf8 25%, #0ea5e9 80%, transparent); transform: rotate(-0.8deg); }
+/* Ilustração com bordas esfumadas, para se misturar ao fundo */
+.ilustracao { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%); }
+html.alto-contraste .aquarela { background: var(--fundo); }
+html.alto-contraste .anel-aquarela { background: #fff; box-shadow: none; }
+html.alto-contraste .pinceladas { display: none; }
+/* Quem pediu espaçamento maior (dislexia/baixa visão) lê melhor sem a letra de pincel */
+html.alto-contraste .letra-pincel,
+html.espacamento .letra-pincel { font-family: var(--font-atkinson), sans-serif; font-weight: 700; }
+
 @layer components {
   .btn, .btn-primario, .btn-secundario, .btn-contorno, .btn-perigo {
     @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 font-bold transition-colors
@@ -123,6 +154,11 @@ html.alto-contraste .faixa-trans { background: #fff; }
   .btn-secundario { @apply bg-rosa-escuro text-white hover:brightness-110; }
   .btn-contorno { @apply border-2 border-azul-escuro text-azul-escuro bg-fundo hover:bg-azul-claro; }
   .btn-perigo { @apply border-2 border-perigo text-perigo bg-fundo hover:bg-perigo-claro; }
+  .btn-instagram {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 font-bold min-h-12 text-white
+      bg-gradient-to-r from-[#be185d] via-[#7e22ce] to-[#4338ca] hover:brightness-110;
+  }
+  html.alto-contraste .btn-instagram { @apply bg-none border-2 border-texto text-texto; }
   .btn-pequeno { @apply px-3 py-2 min-h-10 text-sm rounded-lg; }
 
   .cartao { @apply rounded-2xl border border-borda bg-fundo p-5 shadow-sm; }
