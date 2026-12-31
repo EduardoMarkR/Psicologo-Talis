@@ -98,12 +98,13 @@ export default function Acessibilidade() {
       <button
         ref={botaoRef}
         type="button"
-        className="btn-contorno btn-pequeno"
+        className="btn-contorno min-h-9 gap-1.5 rounded-lg px-2.5 py-1.5 text-sm"
         aria-expanded={aberto}
         aria-controls={painelId}
         onClick={() => setAberto((v) => !v)}
       >
-        <span aria-hidden="true">♿</span> Acessibilidade
+        <span aria-hidden="true" className="text-base sm:text-sm">♿</span>
+        <span className="sr-only sm:not-sr-only">Acessibilidade</span>
       </button>
 
       {aberto && (

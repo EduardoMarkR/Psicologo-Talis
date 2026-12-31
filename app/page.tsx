@@ -1,5 +1,4 @@
 import Image from "next/image";
-import Link from "next/link";
 import Topo from "@/components/Topo";
 import { FAQ, SITE } from "@/lib/site";
 import { carregarApresentacao } from "@/lib/vitrine";
@@ -39,15 +38,14 @@ export default async function Inicio() {
 
   return (
     <>
-      <Topo links={links} />
+      <Topo links={links} entrar />
       <main id="conteudo" className="flex-1">
         <section className="bg-gradient-to-b from-azul-claro via-rosa-claro to-fundo">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 md:grid-cols-[1.3fr_1fr]">
             <div>
-              <h1 className="text-4xl font-bold leading-tight md:text-5xl">{SITE.chamada}</h1>
+              <h1 className="text-3xl font-bold leading-tight sm:text-4xl md:text-5xl">{SITE.chamada}</h1>
               <p className="mt-5 max-w-xl text-lg text-texto-suave">{SITE.descricao}</p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link href="/entrar" className="btn-primario">Entrar na minha área</Link>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap [&>*]:w-full sm:[&>*]:w-auto">
                 {SITE.whatsapp && (
                   <a href={`https://wa.me/${SITE.whatsapp}`} className="btn-contorno" target="_blank" rel="noopener noreferrer">
                     Falar no WhatsApp
@@ -93,13 +91,13 @@ export default async function Inicio() {
               <div>
                 {data.sobre?.trim() && (
                   <>
-                    <h2 id="t-sobre" className="text-3xl font-bold">Sobre mim</h2>
+                    <h2 id="t-sobre" className="text-2xl font-bold sm:text-3xl">Sobre mim</h2>
                     <Paragrafos texto={data.sobre} />
                   </>
                 )}
                 {data.metodologia?.trim() && (
                   <div className={data.sobre?.trim() ? "mt-10" : ""}>
-                    <h2 id={data.sobre?.trim() ? undefined : "t-sobre"} className="text-3xl font-bold">Como eu trabalho</h2>
+                    <h2 id={data.sobre?.trim() ? undefined : "t-sobre"} className="text-2xl font-bold sm:text-3xl">Como eu trabalho</h2>
                     <Paragrafos texto={data.metodologia} />
                   </div>
                 )}
@@ -109,7 +107,7 @@ export default async function Inicio() {
         )}
 
         <section className="mx-auto max-w-6xl scroll-mt-4 px-4 py-14" id="recursos" aria-labelledby="t-recursos">
-          <h2 id="t-recursos" className="text-3xl font-bold">Feito para todas as pessoas</h2>
+          <h2 id="t-recursos" className="text-2xl font-bold sm:text-3xl">Feito para todas as pessoas</h2>
           <p className="mt-2 text-texto-suave">Recursos de acessibilidade para pessoas com deficiência, sem custo extra.</p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {RECURSOS.map((r) => (
@@ -124,7 +122,7 @@ export default async function Inicio() {
 
         <section className="bg-fundo-suave" aria-labelledby="como">
           <div className="mx-auto max-w-6xl px-4 py-14">
-            <h2 id="como" className="text-3xl font-bold">Como funciona</h2>
+            <h2 id="como" className="text-2xl font-bold sm:text-3xl">Como funciona</h2>
             <ol className="mt-6 grid gap-4 md:grid-cols-3">
               <li className="cartao"><strong className="text-azul-escuro">1.</strong> Você recebe seu acesso e entra na sua área com e-mail e senha.</li>
               <li className="cartao"><strong className="text-azul-escuro">2.</strong> No horário marcado, clique em “Entrar na sessão”. A chamada é aqui mesmo, sem instalar nada.</li>
@@ -134,7 +132,7 @@ export default async function Inicio() {
         </section>
 
         <section id="duvidas" className="mx-auto max-w-3xl scroll-mt-4 px-4 py-14" aria-labelledby="t-duvidas">
-          <h2 id="t-duvidas" className="text-3xl font-bold">Dúvidas frequentes</h2>
+          <h2 id="t-duvidas" className="text-2xl font-bold sm:text-3xl">Dúvidas frequentes</h2>
           <div className="mt-6 space-y-3">
             {FAQ.map((f) => (
               <details key={f.pergunta} className="cartao group">

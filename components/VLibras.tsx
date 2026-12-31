@@ -23,6 +23,19 @@ export default function VLibras() {
         strategy="afterInteractive"
         onLoad={() => {
           if (window.VLibras) new window.VLibras.Widget("https://vlibras.gov.br/app");
+          // No celular, leva o botão do VLibras para o canto de baixo, sem cobrir o texto.
+          // O botão fica num "shadow DOM", então o CSS do site não chega nele.
+          let tentativas = 0;
+          const ajustar = window.setInterval(() => {
+            const raiz = document.getElementById("vlibras-access-wrapper")?.shadowRoot;
+            if (raiz && !raiz.getElementById("posicao-celular")) {
+              const estilo = document.createElement("style");
+              estilo.id = "posicao-celular";
+              estilo.textContent = "@media (max-width: 639px) { #vlibras-access { top: auto !important; bottom: 16px !important; } }";
+              raiz.appendChild(estilo);
+            }
+            if (raiz || ++tentativas > 40) window.clearInterval(ajustar);
+          }, 250);
         }}
       />
     </>

@@ -3,7 +3,6 @@
 import type { Metadata } from "next";
 import { Kaushan_Script } from "next/font/google";
 import Image from "next/image";
-import Link from "next/link";
 import Paragrafos from "@/components/Paragrafos";
 import Rodape from "@/components/Rodape";
 import Topo from "@/components/Topo";
@@ -95,12 +94,12 @@ export default async function InicioNovo() {
 
   return (
     <div className={`${pincel.variable} contents`}>
-      <Topo links={links} inicio="/novo" />
+      <Topo links={links} inicio="/novo" entrar />
       <main id="conteudo" className="flex-1">
         {/* Topo no estilo do cartão */}
         <section className="aquarela" aria-labelledby="t-nome">
           <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 md:grid-cols-[340px_1fr] md:py-20">
-            <div className="order-2 mx-auto w-full max-w-[300px] md:order-1">
+            <div className="order-2 mx-auto w-full max-w-[220px] md:order-1 md:max-w-[300px]">
               <div className="anel-aquarela relative aspect-square rounded-full p-3">
                 <div className="relative h-full w-full overflow-hidden rounded-full border-4 border-fundo bg-fundo shadow-xl">
                   <Image src="/logo.png" alt={`Logo de ${SITE.nome}: um cérebro desenhado em linhas coloridas`} fill sizes="300px" className="logo object-cover" priority />
@@ -123,8 +122,7 @@ export default async function InicioNovo() {
                   <span aria-hidden="true" className="h-px w-10 bg-texto-suave" />
                 </p>
               )}
-              <div className="mt-8 flex flex-wrap justify-center gap-3 md:justify-start">
-                <Link href="/entrar" className="btn-primario">Entrar na minha área</Link>
+              <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center [&>*]:w-full [&>*]:max-w-xs sm:[&>*]:w-auto sm:[&>*]:max-w-none md:justify-start">
                 {SITE.whatsapp && (
                   <a href={`https://wa.me/${SITE.whatsapp}`} className="btn-contorno" target="_blank" rel="noopener noreferrer">
                     WhatsApp {SITE.telefone}
@@ -140,7 +138,7 @@ export default async function InicioNovo() {
 
         {/* Áreas de atuação (coluna da esquerda do cartão) */}
         <section id="atuacao" className="mx-auto max-w-6xl scroll-mt-4 px-4 py-14" aria-labelledby="t-atuacao">
-          <h2 id="t-atuacao" className="text-3xl font-bold">Como posso te acompanhar</h2>
+          <h2 id="t-atuacao" className="text-2xl font-bold sm:text-3xl">Como posso te acompanhar</h2>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CARTAO.areas.map((a) => (
               <li key={a.titulo} className="cartao text-center">
@@ -157,7 +155,7 @@ export default async function InicioNovo() {
         {temSobre && data && (
           <section id="sobre" className="scroll-mt-4 bg-fundo-suave" aria-labelledby="t-sobre">
             <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 md:grid-cols-[320px_1fr]">
-              <div className="mx-auto w-full max-w-[320px] md:mx-0">
+              <div className="mx-auto w-full max-w-[260px] sm:max-w-[320px] md:mx-0">
                 <div className="anel-aquarela rounded-[2rem] p-2">
                   <div className="relative aspect-[3/4] overflow-hidden rounded-[1.6rem] bg-fundo">
                     {data.foto_url ? (
@@ -176,13 +174,13 @@ export default async function InicioNovo() {
               <div>
                 {data.sobre?.trim() && (
                   <>
-                    <h2 id="t-sobre" className="text-3xl font-bold">Sobre mim</h2>
+                    <h2 id="t-sobre" className="text-2xl font-bold sm:text-3xl">Sobre mim</h2>
                     <Paragrafos texto={data.sobre} />
                   </>
                 )}
                 {data.metodologia?.trim() && (
                   <div className={data.sobre?.trim() ? "mt-10" : ""}>
-                    <h2 id={data.sobre?.trim() ? undefined : "t-sobre"} className="text-3xl font-bold">Como eu trabalho</h2>
+                    <h2 id={data.sobre?.trim() ? undefined : "t-sobre"} className="text-2xl font-bold sm:text-3xl">Como eu trabalho</h2>
                     <Paragrafos texto={data.metodologia} />
                   </div>
                 )}
@@ -207,7 +205,7 @@ export default async function InicioNovo() {
             <div className="text-center md:text-left">
               <h2 id="t-slogan" className="letra-pincel text-balance text-4xl leading-tight md:text-5xl">{CARTAO.slogan}</h2>
               <Pinceladas className="mx-auto mt-2 w-72 md:mx-0" />
-              <ul className="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-xl sm:gap-x-1 md:justify-start" aria-label="Valores do atendimento">
+              <ul className="mx-auto mt-6 grid max-w-xs grid-cols-2 justify-items-center gap-x-4 gap-y-2 text-xl sm:mx-0 sm:flex sm:max-w-none sm:flex-wrap sm:justify-center sm:gap-x-1 md:justify-start" aria-label="Valores do atendimento">
                 {CARTAO.valores.map((v, i) => (
                   <li key={v} className="flex items-center gap-1">
                     {i > 0 && <span aria-hidden="true" className="hidden px-2 text-texto-suave sm:inline">|</span>}
@@ -220,7 +218,7 @@ export default async function InicioNovo() {
         </section>
 
         <section className="mx-auto max-w-6xl scroll-mt-4 px-4 py-14" id="recursos" aria-labelledby="t-recursos">
-          <h2 id="t-recursos" className="text-3xl font-bold">Feito para todas as pessoas</h2>
+          <h2 id="t-recursos" className="text-2xl font-bold sm:text-3xl">Feito para todas as pessoas</h2>
           <p className="mt-2 text-texto-suave">Recursos de acessibilidade para pessoas com deficiência, sem custo extra.</p>
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {RECURSOS.map((r) => (
@@ -235,7 +233,7 @@ export default async function InicioNovo() {
 
         <section className="bg-fundo-suave" aria-labelledby="como">
           <div className="mx-auto max-w-6xl px-4 py-14">
-            <h2 id="como" className="text-3xl font-bold">Como funciona</h2>
+            <h2 id="como" className="text-2xl font-bold sm:text-3xl">Como funciona</h2>
             <ol className="mt-6 grid gap-4 md:grid-cols-3">
               <li className="cartao"><strong className="text-azul-escuro">1.</strong> Você recebe seu acesso e entra na sua área com e-mail e senha.</li>
               <li className="cartao"><strong className="text-azul-escuro">2.</strong> No horário marcado, clique em “Entrar na sessão”. A chamada é aqui mesmo, sem instalar nada.</li>
@@ -245,7 +243,7 @@ export default async function InicioNovo() {
         </section>
 
         <section id="duvidas" className="mx-auto max-w-3xl scroll-mt-4 px-4 py-14" aria-labelledby="t-duvidas">
-          <h2 id="t-duvidas" className="text-3xl font-bold">Dúvidas frequentes</h2>
+          <h2 id="t-duvidas" className="text-2xl font-bold sm:text-3xl">Dúvidas frequentes</h2>
           <div className="mt-6 space-y-3">
             {FAQ.map((f) => (
               <details key={f.pergunta} className="cartao group">
@@ -262,9 +260,9 @@ export default async function InicioNovo() {
         {/* Contato */}
         <section className="aquarela" aria-labelledby="t-contato">
           <div className="mx-auto max-w-3xl px-4 py-12 text-center">
-            <h2 id="t-contato" className="text-3xl font-bold">Vamos conversar?</h2>
+            <h2 id="t-contato" className="text-2xl font-bold sm:text-3xl">Vamos conversar?</h2>
             <p className="mt-2 text-lg text-texto-suave">Mande uma mensagem para marcar a primeira conversa.</p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <div className="mt-6 flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:justify-center [&>*]:w-full [&>*]:max-w-xs sm:[&>*]:w-auto sm:[&>*]:max-w-none">
               {SITE.whatsapp && (
                 <a href={`https://wa.me/${SITE.whatsapp}`} className="btn-primario" target="_blank" rel="noopener noreferrer">
                   WhatsApp {SITE.telefone}
