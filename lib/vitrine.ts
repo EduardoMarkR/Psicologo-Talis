@@ -2,7 +2,7 @@
 // Ligue com a variável MODO_VITRINE=1 (usado na prévia da Vercel para o Talis escolher a página).
 // Com ele ligado, login, admin e sala mostram "indisponível na prévia".
 
-export const MODO_VITRINE = process.env.MODO_VITRINE === "1";
+export const MODO_VITRINE = process.env.MODO_VITRINE?.trim() === "1";
 
 /** Caminhos que funcionam no modo vitrine. O resto mostra /vitrine. */
 export const CAMINHOS_VITRINE = ["/", "/novo", "/vitrine"];
